@@ -4,7 +4,7 @@ Ein einzelnes HTML-Tool (`index.html`) zur lokalen Visualisierung von Kontoausz�
 
 ## Nutzung
 
-Direkt über GitHub Pages aufrufen oder die HTML-Datei lokal im Browser öffnen – kein Build-Schritt oder Backend nötig.
+Direkt über [GitHub Pages](https://joshua97979.github.io/Ausgaben-Visualizer/) aufrufen oder die HTML-Datei lokal im Browser öffnen – kein Build-Schritt oder Backend nötig.
 
 ## Funktionen
 
@@ -21,4 +21,8 @@ Passend für den CSV-Export der Sparkasse (z. B. über App oder Webseite) mit de
 
 `Buchungstag;Valuta;Buchungstext;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Verwendungszweck;Betrag;Waehrung;Kategorie;Saldo`
 
-Davon werden aktuell nicht alle Spalten ausgewertet, sondern vor allem `Buchungstag`, `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`, `Betrag` und `Kategorie` (der Saldo wird aus Startbetrag plus Buchungen berechnet). Alle Daten bleiben lokal im Browser.
+Davon werden aktuell nicht alle Spalten ausgewertet, sondern vor allem `Buchungstag`, `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`, `Betrag` und `Kategorie` (der Saldo wird aus Startbetrag plus Buchungen berechnet). Alle Daten bleiben lokal im Browser[cite: 1, 2].
+
+## Hinweis zur Erstellung
+
+Der Code dieses Projekts wurde hauptsächlich mit **Gemini (Google)** erstellt.
