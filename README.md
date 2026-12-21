@@ -1,3 +1,5 @@
+![Beispielbild1](Beispielbild1.png)
+
 # Ausgaben-Visualizer
 
 Ein einzelnes HTML-Tool (`index.html`) zur lokalen Visualisierung von Kontoauszügen und Ausgaben im CSV-Format (Semikolon-getrennt, UTF-8) als interaktives Liniendiagramm mit Kennzahlen und Gehaltszyklus-Ansicht.
