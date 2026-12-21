@@ -1468,41 +1468,53 @@
 		}
 
 		function drawDayLines(width, height, bounds, monthBoundaryIndices) {
-			const bookingLines = [];
+			const dayLines = [];
+			const sameDayLines = [];
 			let lastDayKey = null;
 
 			for (let i = 1; i < points.length; i++) {
 				const p = parseDateParts(points[i].date);
 				if (!p) continue;
 				const dayKey = `${p.year}-${p.month}-${p.day}`;
-
-				if (dayKey === lastDayKey) continue;
+				const isNewDay = dayKey !== lastDayKey;
 				lastDayKey = dayKey;
 
 				if (monthBoundaryIndices.has(i)) continue;
 
 				const pt = getScreenCoords(i, width, height, bounds);
 				if (pt.x < PADDING.left || pt.x > width - PADDING.right) continue;
-				bookingLines.push(pt.x);
+
+				if (isNewDay) dayLines.push(pt.x);
+				else sameDayLines.push(pt.x);
 			}
 
-			if (bookingLines.length > 1) {
-				let minGap = Infinity;
-				for (let i = 1; i < bookingLines.length; i++) {
-					const gap = bookingLines[i] - bookingLines[i - 1];
-					if (gap < minGap) minGap = gap;
-				}
-				if (minGap < MIN_DAY_LINE_SPACING) return;
-			}
-
-			ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+			ctx.strokeStyle = 'rgba(148, 163, 184, 0.17)';
 			ctx.lineWidth = 1;
-			for (const x of bookingLines) {
+			ctx.setLineDash([]);
+			let lastDayX = -Infinity;
+
+			for (const x of dayLines) {
+				if (x - lastDayX < MIN_DAY_LINE_SPACING) continue;
 				ctx.beginPath();
 				ctx.moveTo(x, PADDING.top);
 				ctx.lineTo(x, height - PADDING.bottom);
 				ctx.stroke();
+				lastDayX = x;
 			}
+
+			ctx.setLineDash([3, 4]);
+			let lastSameDayX = -Infinity;
+
+			for (const x of sameDayLines) {
+				if (x - lastSameDayX < MIN_DAY_LINE_SPACING) continue;
+				ctx.beginPath();
+				ctx.moveTo(x, PADDING.top);
+				ctx.lineTo(x, height - PADDING.bottom);
+				ctx.stroke();
+				lastSameDayX = x;
+			}
+
+			ctx.setLineDash([]);
 		}
 
 		function drawMonthDeltaLines(width, height, monthBoundaries) {
@@ -1689,7 +1701,8 @@
 			drawMonthBands(width, height, monthBoundaries);
 
 			if (!monthOverviewActive) {
-				drawDayLines(width, height, bounds, calendarBoundaryIndices);
+				const boundarySkipIndices = salaryCycleActive ? activeBoundaryIndices : calendarBoundaryIndices;
+				drawDayLines(width, height, bounds, boundarySkipIndices);
 			}
 
 			for (const m of monthBoundaries) {
