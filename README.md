@@ -23,7 +23,7 @@ Passend für den CSV-Export der Sparkasse (z. B. über App oder Webseite) mit de
 
 `Buchungstag;Valuta;Buchungstext;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Verwendungszweck;Betrag;Waehrung;Kategorie;Saldo`
 
-Davon werden aktuell nicht alle Spalten ausgewertet, sondern vor allem `Buchungstag`, `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`, `Betrag` und `Kategorie` (der Saldo wird aus Startbetrag plus Buchungen berechnet). Alle Daten bleiben lokal im Browser[cite: 1, 2].
+Davon werden aktuell nicht alle Spalten ausgewertet, sondern vor allem `Buchungstag`, `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`, `Betrag` und `Kategorie` (der Saldo wird aus Startbetrag plus Buchungen berechnet). Alle Daten bleiben lokal im Browser.
 
 ## Hinweis zur Erstellung
 
