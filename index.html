@@ -860,12 +860,12 @@
 		const SALARY_SHIFT_STORAGE_KEY = 'umsatz_visualizer_salary_shift_v1';
 		const SPACING_STORAGE_KEY = 'umsatz_visualizer_spacing_v1';
 		const HIGHLIGHT_COLORS = [
-			{ fill: '#f59e0b', stroke: 'rgba(245, 158, 11, 0.9)', text: '#fde68a' },
-			{ fill: '#ec4899', stroke: 'rgba(236, 72, 153, 0.9)', text: '#fbcfe8' },
-			{ fill: '#a855f7', stroke: 'rgba(168, 85, 247, 0.9)', text: '#e9d5ff' },
-			{ fill: '#06b6d4', stroke: 'rgba(6, 182, 212, 0.9)', text: '#a5f3fc' },
-			{ fill: '#eab308', stroke: 'rgba(234, 179, 8, 0.9)', text: '#fef08a' },
-			{ fill: '#fb923c', stroke: 'rgba(251, 146, 60, 0.9)', text: '#fed7aa' }
+			{ fill: '#facc15', stroke: 'rgba(250, 204, 21, 0.95)', text: '#3b2f00', outlineText: '#facc15' },
+			{ fill: '#22d3ee', stroke: 'rgba(34, 211, 238, 0.95)', text: '#042f3a', outlineText: '#22d3ee' },
+			{ fill: '#f472b6', stroke: 'rgba(244, 114, 182, 0.95)', text: '#4a0d2c', outlineText: '#f472b6' },
+			{ fill: '#34d399', stroke: 'rgba(52, 211, 153, 0.95)', text: '#063626', outlineText: '#34d399' },
+			{ fill: '#e7d3b0', stroke: 'rgba(231, 211, 176, 0.95)', text: '#2e2415', outlineText: '#e7d3b0' },
+			{ fill: '#7cb8ff', stroke: 'rgba(59, 130, 246, 0.95)', text: '#eff6ff', outlineText: '#7cb8ff' }
 		];
 
 		let transactions = [];
@@ -903,6 +903,14 @@
 			currency: 'EUR'
 		});
 
+
+		const NO_IBAN_KEY = '__NO_IBAN__';
+		
+		function getHighlightKey(point) {
+			if (!point) return '';
+			return point.iban ? point.iban : NO_IBAN_KEY;
+		}
+		
 		function syncTopbarHeight() {
 			const h = topbar.getBoundingClientRect().height;
 			document.documentElement.style.setProperty('--topbar-height', `${Math.round(h)}px`);
@@ -1164,10 +1172,11 @@
 		function toggleIbanHighlight(pointIndex) {
 			if (pointIndex <= 0 || pointIndex >= points.length) return;
 			const p = points[pointIndex];
-			if (!p.iban) return;
+			const key = getHighlightKey(p);
+			if (!key) return;
 
-			if (highlightedIbans.has(p.iban)) {
-				highlightedIbans.delete(p.iban);
+			if (highlightedIbans.has(key)) {
+				highlightedIbans.delete(key);
 				renderHighlightLegend();
 				draw();
 				return;
@@ -1175,7 +1184,8 @@
 
 			const color = HIGHLIGHT_COLORS[nextColorIndex % HIGHLIGHT_COLORS.length];
 			nextColorIndex++;
-			highlightedIbans.set(p.iban, { color, payee: p.payee });
+			const label = p.iban ? (p.payee || p.iban) : 'Ohne IBAN';
+			highlightedIbans.set(key, { color, payee: label });
 			renderHighlightLegend();
 			draw();
 		}
@@ -1604,7 +1614,7 @@
 					midX,
 					midY,
 					deltaText,
-					isPositive ? '#98b575' : '#ef4444',
+					null,
 					isPositive ? '#27400c' : '#3d0c0a',
 					width,
 					height,
@@ -1633,12 +1643,15 @@
 			}
 
 			ctx.fillStyle = bgColor;
-			ctx.strokeStyle = strokeColor;
-			ctx.lineWidth = 1.25;
 			ctx.beginPath();
 			ctx.roundRect(drawX - boxW / 2, boxY, boxW, boxH, radius);
 			ctx.fill();
-			ctx.stroke();
+
+			if (strokeColor && strokeColor !== 'none') {
+				ctx.strokeStyle = strokeColor;
+				ctx.lineWidth = 1.25;
+				ctx.stroke();
+			}
 
 			const prevBaseline = ctx.textBaseline;
 			ctx.textBaseline = 'middle';
@@ -1670,7 +1683,7 @@
 
 			for (let i = 1; i < points.length; i++) {
 				const p = points[i];
-				if (highlightedIbans.has(p.iban)) continue;
+				if (highlightedIbans.has(getHighlightKey(p))) continue;
 				if (Math.abs(p.amount) <= threshold) continue;
 
 				const pt = getScreenCoords(i, width, height, bounds);
@@ -1683,7 +1696,7 @@
 				const text = (isPositive ? '+' : '') + euroFormatter.format(p.amount);
 				const preferBelow = monthBoundaryIndices.has(i);
 
-				drawBadge(pt.x, pt.y, text, strokeColor, textColor, width, height, preferBelow, bgColor);
+				drawBadge(pt.x, pt.y, text, null, textColor, width, height, preferBelow, bgColor);
 			}
 		}
 
@@ -1696,7 +1709,7 @@
 
 			for (let i = 1; i < points.length; i++) {
 				const p = points[i];
-				const highlight = highlightedIbans.get(p.iban);
+				const highlight = highlightedIbans.get(getHighlightKey(p));
 				if (!highlight) continue;
 
 				const pt = getScreenCoords(i, width, height, bounds);
@@ -1706,7 +1719,17 @@
 				const isMonthBoundary = monthBoundaryIndices.has(i);
 				const preferBelow = isMonthBoundary || p.amount < 0;
 				const badgeY = isMonthBoundary ? pt.y + 18 : pt.y;
-				drawBadge(pt.x, badgeY, text, highlight.color.stroke, highlight.color.text, width, height, preferBelow);
+				drawBadge(
+					pt.x,
+					badgeY,
+					text,
+					highlight.color.stroke,
+					highlight.color.fill,
+					width,
+					height,
+					preferBelow,
+					'rgba(41, 41, 41, 0.96)'
+				);
 			}
 		}
 
@@ -1825,7 +1848,7 @@
 					if (pt.x < PADDING.left - 10 || pt.x > width - PADDING.right + 10) continue;
 
 					const p = points[i];
-					const highlight = highlightedIbans.get(p.iban);
+					const highlight = highlightedIbans.get(getHighlightKey(p));
 					const isHovered = i === hoveredIndex;
 					const radius = highlight ? 6.5 : (isHovered ? 6 : 4);
 
