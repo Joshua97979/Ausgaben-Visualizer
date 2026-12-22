@@ -393,9 +393,7 @@
 		}
 
 		.footer-note {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
+			display: inline-block;
 			text-align: center;
 			background: var(--bg);
 			border-radius: 12px;
@@ -743,6 +741,11 @@
 		input[type="range"].slider-v:hover::-moz-range-thumb {
 			background: var(--accent);
 		}
+		
+		.footer-note-value {
+			color: #e6e6e6;
+			font-weight: 600;
+		}
 	</style>
 </head>
 <body>
@@ -821,7 +824,11 @@
 
 	<footer>
 		<div class="footer-note">
-			Mausrad: Zoomen · Mausrad-Klick: Ansicht zurücksetzen · Linke Maustaste ziehen: Verschieben · Hover über Punkt: Details · Klick auf Punkt: IBAN hervorheben
+			Mausrad: <span class="footer-note-value">Zoomen</span> ·
+			Mausrad-Klick: <span class="footer-note-value">Ansicht zurücksetzen</span> ·
+			Linke Maustaste ziehen: <span class="footer-note-value">Verschieben</span> ·
+			Hover über Punkt: <span class="footer-note-value">Details</span> ·
+			Klick auf Punkt: <span class="footer-note-value">IBAN hervorheben</span>
 		</div>
 	</footer>
 
