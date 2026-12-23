@@ -328,7 +328,7 @@ function renderHighlightLegend() {
 		const label = entry.payee ? escapeHtml(entry.payee) : escapeHtml(iban);
 		chips.push(`
 			<button type="button" class="legend-chip" data-iban="${escapeHtml(iban)}" title="Klicken zum Entfernen">
-				<span class="legend-dot" style="background:${entry.color.fill};"></span>
+				<span class="legend-dot" style="background:${entry.color.fill}; --dot-color:${entry.color.fill};"></span>
 				<span>${label}</span>
 			</button>
 		`);

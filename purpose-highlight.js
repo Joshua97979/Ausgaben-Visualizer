@@ -19,8 +19,8 @@
 		style.textContent = `
 			.legend-dot--purpose {
 				background: #292929 !important;
-				border: 2px dashed var(--dot-color, #ffffff);
-				box-shadow: 0 0 0 1.5px var(--dot-color, #ffffff);
+				border: 2px solid var(--dot-color, #ffffff);
+				box-shadow: none;
 			}
 			.legend-tag {
 				font-size: 0.68rem;
