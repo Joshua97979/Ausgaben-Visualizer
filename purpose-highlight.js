@@ -246,6 +246,11 @@
 	}
 
 	function renderCombinedLegend() {
+		if (monthOverviewActive || (highlightedIbans.size === 0 && purposeHighlights.size === 0)) {
+			highlightLegend.style.display = 'none';
+			highlightLegend.innerHTML = '';
+			return;
+		}
 		if (highlightedIbans.size === 0 && purposeHighlights.size === 0) {
 			highlightLegend.style.display = 'none';
 			highlightLegend.innerHTML = '';

@@ -741,3 +741,7 @@ input[type="range"].slider-v:hover::-moz-range-thumb {
 	color: #e6e6e6;
 	font-weight: 600;
 }
+
+body.is-month-overview .highlight-legend {
+	display: none !important;
+}

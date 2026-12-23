@@ -317,6 +317,11 @@ function updateStats(endBalance, totalIn, totalOut) {
 }
 
 function renderHighlightLegend() {
+	if (monthOverviewActive || highlightedIbans.size === 0) {
+		highlightLegend.style.display = 'none';
+		highlightLegend.innerHTML = '';
+		return;
+	}
 	if (highlightedIbans.size === 0) {
 		highlightLegend.style.display = 'none';
 		highlightLegend.innerHTML = '';
@@ -419,8 +424,10 @@ function setMonthOverview(active) {
 	monthOverviewActive = active;
 	monthViewToggle.setAttribute('aria-pressed', String(active));
 	monthViewToggle.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+	document.body.classList.toggle('is-month-overview', active);
 
 	if (!active) {
+		renderHighlightLegend();
 		draw();
 		return;
 	}
@@ -428,6 +435,7 @@ function setMonthOverview(active) {
 	hoveredIndex = -1;
 	tooltip.style.display = 'none';
 	canvas.style.cursor = 'grab';
+	highlightLegend.style.display = 'none';
 	draw();
 }
 
