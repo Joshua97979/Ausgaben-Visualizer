@@ -68,7 +68,7 @@ let drag = {
 	origOffsetY: 0
 };
 
-const PADDING = { top: 36, right: 40, bottom: 62, left: 85 };
+const PADDING = { top: 0, right: 0, bottom: 62, left: 85 };
 
 const euroFormatter = new Intl.NumberFormat('de-DE', {
 	style: 'currency',
@@ -929,7 +929,7 @@ function draw() {
 	ctx.textAlign = 'right';
 	ctx.textBaseline = 'middle';
 
-	for (let i = 0; i <= steps; i++) {
+	for (let i = 1; i <= steps; i++) {
 		const y = PADDING.top + (plotH / steps) * i;
 		const val = topVal - ((topVal - botVal) / steps) * i;
 
@@ -943,6 +943,14 @@ function draw() {
 		ctx.fillStyle = '#b8b8b8';
 		ctx.fillText(euroFormatter.format(val), PADDING.left - 10, y);
 	}
+	
+	// Linker Rand des Diagrammbereichs (passend zur unteren Linie)
+	ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+	ctx.lineWidth = 1;
+	ctx.beginPath();
+	ctx.moveTo(PADDING.left, 0);
+	ctx.lineTo(PADDING.left, height - PADDING.bottom);
+	ctx.stroke();
 
 	ctx.save();
 	ctx.beginPath();
