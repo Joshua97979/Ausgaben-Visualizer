@@ -244,19 +244,74 @@
 		renderCombinedLegend();
 		draw();
 	}
+	
+	let lastLegendSignature = '';
+
+	function getCombinedLegendSignature() {
+		if (monthOverviewActive || (highlightedIbans.size === 0 && purposeHighlights.size === 0)) {
+			return 'EMPTY';
+		}
+		const mode = legendDetailsActive ? 'MATRIX' : 'CHIPS';
+		const ibanSig = [...highlightedIbans.entries()]
+			.map(([k, v]) => `${k}:${v?.payee || ''}`)
+			.join(',');
+		const purposeSig = [...purposeHighlights.entries()]
+			.map(([k, v]) => `${k}:${v.pointSet.size}`)
+			.join(',');
+		return `${mode}:${points.length}:${ibanSig}|${purposeSig}`;
+	}
 
 	function renderCombinedLegend() {
-		if (monthOverviewActive || (highlightedIbans.size === 0 && purposeHighlights.size === 0)) {
-			highlightLegend.style.display = 'none';
-			highlightLegend.innerHTML = '';
+		const sig = getCombinedLegendSignature();
+		if (sig === lastLegendSignature && highlightLegend.innerHTML !== '') {
 			return;
 		}
-		if (highlightedIbans.size === 0 && purposeHighlights.size === 0) {
+		lastLegendSignature = sig;
+
+		if (monthOverviewActive || (highlightedIbans.size === 0 && purposeHighlights.size === 0)) {
 			highlightLegend.style.display = 'none';
+			highlightLegend.classList.remove('is-matrix');
 			highlightLegend.innerHTML = '';
 			return;
 		}
 
+		if (legendDetailsActive) {
+			const groups = [];
+
+			for (const [iban, entry] of highlightedIbans.entries()) {
+				groups.push({
+					id: `iban:${iban}`,
+					rawKey: iban,
+					isPurpose: false,
+					label: entry.payee || iban,
+					color: entry.color.fill,
+					matcher: (p) => getHighlightKey(p) === iban
+				});
+			}
+
+			for (const [key, entry] of purposeHighlights.entries()) {
+				groups.push({
+					id: `purpose:${key}`,
+					rawKey: key,
+					isPurpose: true,
+					label: `${entry.label} (${entry.pointSet.size})`,
+					color: entry.color.fill,
+					matcher: (p) => entry.pointSet.has(p)
+				});
+			}
+
+			highlightLegend.innerHTML = buildHighlightMatrixHtml(groups);
+			highlightLegend.classList.add('is-matrix');
+			highlightLegend.style.display = 'block';
+			if (typeof window.finalizeHighlightLegendLayout === 'function') {
+				window.finalizeHighlightLegendLayout();
+			} else {
+				syncTopbarHeight();
+			}
+			return;
+		}
+
+		highlightLegend.classList.remove('is-matrix');
 		const chips = [];
 
 		for (const [iban, entry] of highlightedIbans.entries()) {
@@ -285,6 +340,11 @@
 		highlightLegend.style.display = 'flex';
 		syncTopbarHeight();
 	}
+
+	window.renderPurposeCombinedLegend = renderCombinedLegend;
+	window.resetPurposeLegendSignature = function () {
+		lastLegendSignature = '';
+	};
 
 	function collectPurposeCoords() {
 		const width = container.clientWidth;
@@ -391,12 +451,14 @@
 			if (!btn) return;
 			if (btn.dataset.clear) {
 				purposeHighlights.clear();
+				lastLegendSignature = '';
 				return;
 			}
 			const purposeKey = btn.dataset.purposeKey;
 			if (!purposeKey) return;
 			e.stopImmediatePropagation();
 			purposeHighlights.delete(purposeKey);
+			lastLegendSignature = '';
 			renderCombinedLegend();
 			draw();
 		}, true);

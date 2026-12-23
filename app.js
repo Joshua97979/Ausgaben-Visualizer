@@ -22,6 +22,7 @@ const csvFileInput = document.getElementById('csv-file');
 const csvFileName = document.getElementById('csv-file-name');
 const statsBar = document.getElementById('stats');
 const highlightLegend = document.getElementById('highlight-legend');
+const legendDetailsToggle = document.getElementById('legend-details-toggle');
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const MIN_DAY_LINE_SPACING = 14;
@@ -51,6 +52,8 @@ let highlightedIbans = new Map();
 let nextColorIndex = 0;
 let pointSpacing = DEFAULT_POINT_SPACING;
 let verticalSpacing = DEFAULT_VERTICAL_SPACING;
+let legendDetailsActive = false;
+let lastLegendSignature = '';
 
 let view = {
 	offsetX: 0,
@@ -316,18 +319,218 @@ function updateStats(endBalance, totalIn, totalOut) {
 	syncTopbarHeight();
 }
 
+
+function buildHighlightMatrixHtml(groups) {
+	const monthMap = new Map();
+	const yearTotalsMap = new Map();
+
+	for (const group of groups) {
+		group.total = 0;
+		for (let i = 1; i < points.length; i++) {
+			const p = points[i];
+			if (!group.matcher(p)) continue;
+
+			const parts = parseDateParts(p.date);
+			if (!parts || parts.month < 0 || parts.month > 11) continue;
+
+			const key = `${parts.year}-${String(parts.month + 1).padStart(2, '0')}`;
+			let row = monthMap.get(key);
+			if (!row) {
+				row = {
+					key,
+					year: parts.year,
+					label: `${MONTH_NAMES[parts.month]} ${parts.year}`,
+					values: new Map()
+				};
+				monthMap.set(key, row);
+			}
+
+			row.values.set(group.id, (row.values.get(group.id) || 0) + p.amount);
+			group.total += p.amount;
+
+			let yearTotals = yearTotalsMap.get(parts.year);
+			if (!yearTotals) {
+				yearTotals = new Map();
+				yearTotalsMap.set(parts.year, yearTotals);
+			}
+			yearTotals.set(group.id, (yearTotals.get(group.id) || 0) + p.amount);
+		}
+	}
+
+	const rows = [...monthMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+
+	const headerCols = groups.map((g) => {
+		const dotClass = g.isPurpose ? 'legend-dot legend-dot--purpose' : 'legend-dot';
+		const dotStyle = g.isPurpose
+			? `--dot-color:${g.color};`
+			: `background:${g.color};`;
+		const attr = g.isPurpose
+			? `data-purpose-key="${escapeHtml(g.rawKey)}"`
+			: `data-iban="${escapeHtml(g.rawKey)}"`;
+		const title = `${g.label} – Klicken zum Entfernen`;
+
+		return `
+			<th>
+				<button type="button" class="legend-matrix-col-btn" ${attr} title="${escapeHtml(title)}">
+					<span class="${dotClass}" style="${dotStyle}"></span>
+					<span class="legend-matrix-col-title">${escapeHtml(g.label)}</span>
+				</button>
+			</th>
+		`;
+	}).join('');
+
+	function buildYearSubtotalRow(year) {
+		const yearTotals = yearTotalsMap.get(year) || new Map();
+		const cells = groups.map((g) => {
+			if (!yearTotals.has(g.id)) {
+				return `<td class="legend-matrix-val is-empty">–</td>`;
+			}
+			const val = yearTotals.get(g.id);
+			const cls = val >= 0 ? 'is-pos' : 'is-neg';
+			const sign = val > 0 ? '+' : '';
+			return `<td class="legend-matrix-val ${cls}">${sign}${euroFormatter.format(val)}</td>`;
+		}).join('');
+
+		return `
+			<tr class="is-year-subtotal">
+				<td>Σ ${year}</td>
+				${cells}
+			</tr>
+		`;
+	}
+
+	let prevYear = null;
+	const bodyParts = [];
+
+	for (const row of rows) {
+		if (prevYear !== null && row.year !== prevYear) {
+			bodyParts.push(buildYearSubtotalRow(prevYear));
+		}
+
+		const isNewYear = prevYear !== null && row.year !== prevYear;
+		prevYear = row.year;
+
+		const cells = groups.map((g) => {
+			if (!row.values.has(g.id)) {
+				return `<td class="legend-matrix-val is-empty">–</td>`;
+			}
+			const val = row.values.get(g.id);
+			const cls = val >= 0 ? 'is-pos' : 'is-neg';
+			const sign = val > 0 ? '+' : '';
+			return `<td class="legend-matrix-val ${cls}">${sign}${euroFormatter.format(val)}</td>`;
+		}).join('');
+
+		bodyParts.push(`
+			<tr class="${isNewYear ? 'is-new-year' : ''}">
+				<td>${escapeHtml(row.label)}</td>
+				${cells}
+			</tr>
+		`);
+	}
+
+	if (prevYear !== null) {
+		bodyParts.push(buildYearSubtotalRow(prevYear));
+	}
+
+	const bodyRows = bodyParts.length === 0
+		? `<tr><td colspan="${groups.length + 1}" class="legend-matrix-val is-empty" style="text-align:center;">Keine Buchungen vorhanden</td></tr>`
+		: bodyParts.join('');
+
+	const footerCells = groups.map((g) => {
+		const cls = g.total >= 0 ? 'is-pos' : 'is-neg';
+		const sign = g.total > 0 ? '+' : '';
+		return `<td class="legend-matrix-val ${cls}">${sign}${euroFormatter.format(g.total)}</td>`;
+	}).join('');
+
+	return `
+		<div class="legend-matrix-panel">
+			<div class="legend-matrix-scroll">
+				<table class="legend-matrix-table">
+					<thead>
+						<tr>
+							<th class="legend-matrix-clear-th">
+								<button type="button" class="legend-matrix-clear-btn" data-clear="1">Alle aus</button>
+							</th>
+							${headerCols}
+						</tr>
+					</thead>
+					<tbody>${bodyRows}</tbody>
+					<tfoot>
+						<tr>
+							<td>Gesamt</td>
+							${footerCells}
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+		</div>
+	`;
+}
+
+function getHighlightLegendSignature() {
+	if (monthOverviewActive || highlightedIbans.size === 0) return 'EMPTY';
+	const mode = legendDetailsActive ? 'MATRIX' : 'CHIPS';
+	const entries = [...highlightedIbans.entries()]
+		.map(([k, v]) => `${k}:${v?.payee || ''}`)
+		.join(',');
+	return `${mode}:${points.length}:${entries}`;
+}
+
+function syncMatrixScrollbarGutter() {
+	const scrollEl = highlightLegend.querySelector('.legend-matrix-scroll');
+	if (!scrollEl) return;
+	const needsGutter = scrollEl.scrollHeight > scrollEl.clientHeight + 1;
+	scrollEl.style.scrollbarGutter = needsGutter ? 'stable' : 'auto';
+}
+
+function finalizeMatrixLayout() {
+	syncMatrixScrollbarGutter();
+	void highlightLegend.offsetWidth;
+	requestAnimationFrame(() => {
+		syncTopbarHeight();
+		syncMatrixScrollbarGutter();
+		highlightLegend.style.right = '1.25rem';
+	});
+}
+
+window.syncMatrixScrollbarGutter = syncMatrixScrollbarGutter;
+window.finalizeHighlightLegendLayout = finalizeMatrixLayout;
+
 function renderHighlightLegend() {
-	if (monthOverviewActive || highlightedIbans.size === 0) {
-		highlightLegend.style.display = 'none';
-		highlightLegend.innerHTML = '';
+	const sig = getHighlightLegendSignature();
+	if (sig === lastLegendSignature && highlightLegend.innerHTML !== '') {
 		return;
 	}
-	if (highlightedIbans.size === 0) {
+	lastLegendSignature = sig;
+
+	if (monthOverviewActive || highlightedIbans.size === 0) {
 		highlightLegend.style.display = 'none';
+		highlightLegend.classList.remove('is-matrix');
 		highlightLegend.innerHTML = '';
 		return;
 	}
 
+	if (legendDetailsActive) {
+		const groups = [];
+		for (const [iban, entry] of highlightedIbans.entries()) {
+			groups.push({
+				id: `iban:${iban}`,
+				rawKey: iban,
+				isPurpose: false,
+				label: entry.payee || iban,
+				color: entry.color.fill,
+				matcher: (p) => getHighlightKey(p) === iban
+			});
+		}
+
+		highlightLegend.innerHTML = buildHighlightMatrixHtml(groups);
+		highlightLegend.classList.add('is-matrix');
+		highlightLegend.style.display = 'block';
+		finalizeMatrixLayout();
+		return;
+	}
+
+	highlightLegend.classList.remove('is-matrix');
 	const chips = [];
 	for (const [iban, entry] of highlightedIbans.entries()) {
 		const label = entry.payee ? escapeHtml(entry.payee) : escapeHtml(iban);
@@ -344,6 +547,24 @@ function renderHighlightLegend() {
 	highlightLegend.style.display = 'flex';
 	syncTopbarHeight();
 }
+
+function setLegendDetails(active) {
+	legendDetailsActive = active;
+	legendDetailsToggle.setAttribute('aria-pressed', String(active));
+	legendDetailsToggle.textContent = active ? 'Monatsdetails: An' : 'Monatsdetails: Aus';
+	lastLegendSignature = '';
+	if (typeof window.resetPurposeLegendSignature === 'function') {
+		window.resetPurposeLegendSignature();
+	}
+	renderHighlightLegend();
+	if (typeof window.renderPurposeCombinedLegend === 'function') {
+		window.renderPurposeCombinedLegend();
+	}
+}
+
+legendDetailsToggle.addEventListener('click', () => {
+	setLegendDetails(!legendDetailsActive);
+});
 
 function toggleIbanHighlight(pointIndex) {
 	if (pointIndex <= 0 || pointIndex >= points.length) return;
@@ -1207,6 +1428,7 @@ highlightLegend.addEventListener('click', (e) => {
 
 	if (target.dataset.clear) {
 		highlightedIbans.clear();
+		lastLegendSignature = '';
 		renderHighlightLegend();
 		draw();
 		return;
@@ -1215,6 +1437,7 @@ highlightLegend.addEventListener('click', (e) => {
 	const iban = target.dataset.iban;
 	if (!iban) return;
 	highlightedIbans.delete(iban);
+	lastLegendSignature = '';
 	renderHighlightLegend();
 	draw();
 });
@@ -1236,6 +1459,10 @@ csvFileInput.addEventListener('change', (e) => {
 		saveSalaryIbans();
 
 		highlightedIbans.clear();
+		lastLegendSignature = '';
+		if (typeof window.resetPurposeLegendSignature === 'function') {
+			window.resetPurposeLegendSignature();
+		}
 		nextColorIndex = 0;
 		renderHighlightLegend();
 		recalculateBalances();
