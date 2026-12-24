@@ -1317,7 +1317,7 @@ function draw() {
 			ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
 
 			if (highlight) ctx.fillStyle = highlight.color.fill;
-			else if (i === 0) ctx.fillStyle = '#ea3323';
+			else if (i === 0) ctx.fillStyle = '#5cc8ff';
 			else if (p.amount >= 0) ctx.fillStyle = '#98b575';
 			else ctx.fillStyle = '#ef4444';
 
