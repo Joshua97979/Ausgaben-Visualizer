@@ -22,7 +22,11 @@ const csvFileInput = document.getElementById('csv-file');
 const csvFileName = document.getElementById('csv-file-name');
 const statsBar = document.getElementById('stats');
 const highlightLegend = document.getElementById('highlight-legend');
-const legendDetailsToggle = document.getElementById('legend-details-toggle');
+const menuToggle = document.getElementById('menu-toggle');
+const menuDrawer = document.getElementById('menu-drawer');
+const csvFilePicker = document.getElementById('csv-file-picker');
+const menuFileSlot = document.getElementById('menu-file-slot');
+const placeholderFileSlot = document.getElementById('placeholder-file-slot');
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const MIN_DAY_LINE_SPACING = 14;
@@ -80,14 +84,46 @@ const euroFormatter = new Intl.NumberFormat('de-DE', {
 
 const NO_IBAN_KEY = '__NO_IBAN__';
 
+function syncFilePickerPlacement() {
+	const hasFile = transactions.length > 0;
+	document.body.classList.toggle('is-empty-state', !hasFile);
+
+	if (!hasFile) {
+		if (csvFilePicker.parentElement !== placeholderFileSlot) {
+			placeholderFileSlot.appendChild(csvFilePicker);
+		}
+		if (typeof setMenuOpen === 'function') setMenuOpen(false);
+		return;
+	}
+
+	if (csvFilePicker.parentElement !== menuFileSlot) {
+		menuFileSlot.appendChild(csvFilePicker);
+	}
+}
+
+function setMenuOpen(open) {
+	menuDrawer.classList.toggle('open', open);
+	menuToggle.setAttribute('aria-expanded', String(open));
+	if (!open && salaryPopover.classList.contains('open')) {
+		setSalaryPopoverOpen(false);
+	}
+	if (salaryPopover.classList.contains('open')) {
+		positionSalaryPopover();
+	}
+}
+
 function getHighlightKey(point) {
 	if (!point) return '';
 	return point.iban ? point.iban : NO_IBAN_KEY;
 }
 
+let lastTopbarHeight = -1;
+
 function syncTopbarHeight() {
-	const h = topbar.getBoundingClientRect().height;
-	document.documentElement.style.setProperty('--topbar-height', `${Math.round(h)}px`);
+	const h = Math.round(topbar.getBoundingClientRect().height);
+	if (h === lastTopbarHeight) return;
+	lastTopbarHeight = h;
+	document.documentElement.style.setProperty('--topbar-height', `${h}px`);
 }
 
 function escapeHtml(str) {
@@ -303,7 +339,7 @@ function updateStats(endBalance, totalIn, totalOut) {
 		syncTopbarHeight();
 		return;
 	}
-	statsBar.style.display = 'flex';
+	statsBar.style.display = '';
 	const net = totalIn + totalOut;
 
 	const endEl = document.getElementById('stat-end');
@@ -463,6 +499,9 @@ function buildHighlightMatrixHtml(groups) {
 					</tfoot>
 				</table>
 			</div>
+			<div class="legend-matrix-footer">
+				<button type="button" class="legend-chip legend-details-off" data-details-off="1">Details aus</button>
+			</div>
 		</div>
 	`;
 }
@@ -487,9 +526,7 @@ function finalizeMatrixLayout() {
 	syncMatrixScrollbarGutter();
 	void highlightLegend.offsetWidth;
 	requestAnimationFrame(() => {
-		syncTopbarHeight();
 		syncMatrixScrollbarGutter();
-		highlightLegend.style.right = '1.25rem';
 	});
 }
 
@@ -507,6 +544,7 @@ function renderHighlightLegend() {
 		highlightLegend.style.display = 'none';
 		highlightLegend.classList.remove('is-matrix');
 		highlightLegend.innerHTML = '';
+		syncTopbarHeight();
 		return;
 	}
 
@@ -527,6 +565,7 @@ function renderHighlightLegend() {
 		highlightLegend.classList.add('is-matrix');
 		highlightLegend.style.display = 'block';
 		finalizeMatrixLayout();
+		syncTopbarHeight();
 		return;
 	}
 
@@ -543,15 +582,14 @@ function renderHighlightLegend() {
 	}
 
 	chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">Alle aus</button>`);
+	chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">Details</button>`);
 	highlightLegend.innerHTML = chips.join('');
 	highlightLegend.style.display = 'flex';
 	syncTopbarHeight();
 }
 
 function setLegendDetails(active) {
-	legendDetailsActive = active;
-	legendDetailsToggle.setAttribute('aria-pressed', String(active));
-	legendDetailsToggle.textContent = active ? 'Monatsdetails: An' : 'Monatsdetails: Aus';
+	legendDetailsActive = Boolean(active);
 	lastLegendSignature = '';
 	if (typeof window.resetPurposeLegendSignature === 'function') {
 		window.resetPurposeLegendSignature();
@@ -561,10 +599,7 @@ function setLegendDetails(active) {
 		window.renderPurposeCombinedLegend();
 	}
 }
-
-legendDetailsToggle.addEventListener('click', () => {
-	setLegendDetails(!legendDetailsActive);
-});
+window.setLegendDetails = setLegendDetails;
 
 function toggleIbanHighlight(pointIndex) {
 	if (pointIndex <= 0 || pointIndex >= points.length) return;
@@ -715,12 +750,19 @@ function yToValue(screenY, height, bounds) {
 
 function positionSalaryPopover() {
 	const margin = 20;
-	const btnRect = salarySourcesBtn.getBoundingClientRect();
+	const anchor = menuDrawer.classList.contains('open') ? menuDrawer : salarySourcesBtn;
+	const anchorRect = anchor.getBoundingClientRect();
 	const popRect = salaryPopover.getBoundingClientRect();
 	const popWidth = popRect.width || Math.min(360, window.innerWidth - margin * 2);
 
-	const top = Math.max(margin, btnRect.bottom + 8);
-	let left = btnRect.right - popWidth;
+	const top = Math.max(margin, anchorRect.top);
+	let left = menuDrawer.classList.contains('open')
+		? anchorRect.right + 10
+		: anchorRect.right - popWidth;
+
+	if (left + popWidth > window.innerWidth - margin) {
+		left = Math.max(margin, anchorRect.left - popWidth - 10);
+	}
 	left = Math.max(margin, Math.min(window.innerWidth - popWidth - margin, left));
 
 	salaryPopover.style.top = `${Math.round(top)}px`;
@@ -1138,8 +1180,10 @@ function draw() {
 
 	if (points.length === 0) {
 		placeholder.style.display = 'flex';
+		syncFilePickerPlacement();
 		return;
 	}
+	syncFilePickerPlacement();
 	placeholder.style.display = 'none';
 
 	const bounds = getBounds();
@@ -1422,12 +1466,28 @@ function positionTooltip(mouseX, mouseY, rect) {
 	tooltip.style.top = top + 'px';
 }
 
+menuToggle.addEventListener('click', (e) => {
+	e.stopPropagation();
+	setMenuOpen(!menuDrawer.classList.contains('open'));
+});
+
 highlightLegend.addEventListener('click', (e) => {
 	const target = e.target.closest('button');
 	if (!target) return;
 
+	if (target.dataset.detailsOn) {
+		setLegendDetails(true);
+		return;
+	}
+
+	if (target.dataset.detailsOff) {
+		setLegendDetails(false);
+		return;
+	}
+
 	if (target.dataset.clear) {
 		highlightedIbans.clear();
+		legendDetailsActive = false;
 		lastLegendSignature = '';
 		renderHighlightLegend();
 		draw();
@@ -1453,6 +1513,7 @@ csvFileInput.addEventListener('change', (e) => {
 	const reader = new FileReader();
 	reader.onload = (ev) => {
 		transactions = parseCsv(ev.target.result);
+		syncFilePickerPlacement();
 
 		const availableIbans = new Set(transactions.map(tx => tx.iban).filter(Boolean));
 		salaryIbans = new Set([...salaryIbans].filter(iban => availableIbans.has(iban)));
@@ -1528,14 +1589,25 @@ salaryIbanList.addEventListener('change', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-	if (!salaryPopover.classList.contains('open')) return;
-	if (salaryPopover.contains(e.target) || salarySourcesBtn.contains(e.target)) return;
-	setSalaryPopoverOpen(false);
+	if (salaryPopover.classList.contains('open')) {
+		const insidePopover = salaryPopover.contains(e.target) || salarySourcesBtn.contains(e.target);
+		if (!insidePopover) setSalaryPopoverOpen(false);
+	}
+
+	if (!menuDrawer.classList.contains('open')) return;
+	const insideMenu = menuDrawer.contains(e.target) || menuToggle.contains(e.target) || salaryPopover.contains(e.target);
+	if (insideMenu) return;
+	setMenuOpen(false);
 });
 
 document.addEventListener('keydown', (e) => {
-	if (e.key === 'Escape' && salaryPopover.classList.contains('open')) {
+	if (e.key !== 'Escape') return;
+	if (salaryPopover.classList.contains('open')) {
 		setSalaryPopoverOpen(false);
+		return;
+	}
+	if (menuDrawer.classList.contains('open')) {
+		setMenuOpen(false);
 	}
 });
 
@@ -1629,3 +1701,4 @@ loadSpacing();
 syncSalaryShiftUi();
 syncSalaryUi();
 resizeCanvas();
+syncFilePickerPlacement();

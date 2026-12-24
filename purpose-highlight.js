@@ -272,6 +272,7 @@
 			highlightLegend.style.display = 'none';
 			highlightLegend.classList.remove('is-matrix');
 			highlightLegend.innerHTML = '';
+			if (typeof syncTopbarHeight === 'function') syncTopbarHeight();
 			return;
 		}
 
@@ -305,9 +306,8 @@
 			highlightLegend.style.display = 'block';
 			if (typeof window.finalizeHighlightLegendLayout === 'function') {
 				window.finalizeHighlightLegendLayout();
-			} else {
-				syncTopbarHeight();
 			}
+			if (typeof syncTopbarHeight === 'function') syncTopbarHeight();
 			return;
 		}
 
@@ -336,9 +336,12 @@
 		}
 
 		chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">Alle aus</button>`);
+		chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">Details</button>`);
 		highlightLegend.innerHTML = chips.join('');
 		highlightLegend.style.display = 'flex';
-		syncTopbarHeight();
+		if (typeof syncTopbarHeight === 'function') {
+			syncTopbarHeight();
+		}
 	}
 
 	window.renderPurposeCombinedLegend = renderCombinedLegend;
@@ -442,7 +445,9 @@
 				for (const [k, v] of [...highlightedIbans.entries()]) {
 					if (v && v.__isPurposeProxy) highlightedIbans.delete(k);
 				}
-				renderCombinedLegend();
+				if (getCombinedLegendSignature() !== lastLegendSignature) {
+					renderCombinedLegend();
+				}
 			}
 		};
 
@@ -452,6 +457,7 @@
 			if (btn.dataset.clear) {
 				purposeHighlights.clear();
 				lastLegendSignature = '';
+				legendDetailsActive = false;
 				return;
 			}
 			const purposeKey = btn.dataset.purposeKey;

@@ -6,49 +6,57 @@
 	<title>Ausgaben-Visualizer</title>
 	<link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-empty-state">
 	<header class="topbar" id="topbar">
 		<div class="controls">
-			<div class="control-group control-group--file">
-				<label for="csv-file">CSV:</label>
-				<label class="file-picker" for="csv-file" id="csv-file-picker">
-					<span class="file-picker-btn">Durchsuchen…</span>
-					<span class="file-picker-name is-empty" id="csv-file-name">Keine Datei ausgewählt</span>
-					<input type="file" id="csv-file" accept=".csv,text/csv">
-				</label>
-			</div>
-			<div class="control-group">
-				<label for="start-balance">Startbetrag (€):</label>
-				<input type="number" id="start-balance" step="0.01" value="0">
-			</div>
-			<div class="control-group">
-				<label for="threshold-amount">Anzeige ab Betrag (€):</label>
-				<input type="number" id="threshold-amount" step="0.01" min="0" value="99999">
-			</div>
-			<div class="control-group">
-				<button type="button" class="salary-btn" id="salary-sources-btn" aria-expanded="false" aria-controls="salary-popover">
-					<span>Gehaltsquellen</span>
-					<span class="salary-badge" id="salary-sources-count">0</span>
+			<div class="control-group control-group--menu">
+				<button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="menu-drawer" aria-label="Menü öffnen">
+					<span class="menu-btn-lines" aria-hidden="true"></span>
 				</button>
+				<div class="menu-drawer" id="menu-drawer" role="region" aria-label="Weitere Einstellungen">
+					<div class="control-group control-group--file" id="menu-file-slot">
+						<label for="csv-file">CSV:</label>
+						<label class="file-picker" for="csv-file" id="csv-file-picker">
+							<span class="file-picker-btn">Durchsuchen…</span>
+							<span class="file-picker-name is-empty" id="csv-file-name">Keine Datei ausgewählt</span>
+							<input type="file" id="csv-file" accept=".csv,text/csv">
+						</label>
+					</div>
+					<div class="control-group">
+						<label for="start-balance">Startbetrag (€):</label>
+						<input type="number" id="start-balance" step="0.01" value="0">
+					</div>
+					<div class="control-group">
+						<button type="button" class="salary-btn" id="salary-sources-btn" aria-expanded="false" aria-controls="salary-popover">
+							<span>Gehaltsquellen</span>
+							<span class="salary-badge" id="salary-sources-count">0</span>
+						</button>
+					</div>
+					<div class="control-group">
+						<button type="button" class="toggle-btn" id="salary-shift-toggle" aria-pressed="false">Gehalt-Label: +0M</button>
+					</div>
+				</div>
 			</div>
-			<div class="control-group">
-				<button type="button" class="toggle-btn" id="salary-shift-toggle" aria-pressed="false">Gehalt-Label: +0M</button>
+			<div class="controls-main">
+				<div class="stats" id="stats" style="display: none;">
+					<div class="stat-item"><span>Endsaldo</span><strong class="stat-value" id="stat-end">-</strong></div>
+					<div class="stat-item"><span>Netto</span><strong class="stat-value" id="stat-net">-</strong></div>
+					<div class="stat-item"><span>Einnahmen</span><strong class="stat-value positive" id="stat-in">-</strong></div>
+					<div class="stat-item"><span>Ausgaben</span><strong class="stat-value negative" id="stat-out">-</strong></div>
+				</div>
+				<div class="control-group">
+					<label for="threshold-amount">Anzeige ab Betrag (€):</label>
+					<input type="number" id="threshold-amount" step="0.01" min="0" value="99999">
+				</div>
+				<div class="control-group">
+					<button type="button" class="toggle-btn" id="salary-cycle-toggle" aria-pressed="false">Gehaltszyklus: Aus</button>
+				</div>
+				<div class="control-group">
+					<button type="button" class="toggle-btn" id="month-view-toggle" aria-pressed="false">Monatsansicht: Aus</button>
+				</div>
 			</div>
-			<div class="control-group">
-				<button type="button" class="toggle-btn" id="salary-cycle-toggle" aria-pressed="false">Gehaltszyklus: Aus</button>
-			</div>
-			<div class="control-group">
-				<button type="button" class="toggle-btn" id="month-view-toggle" aria-pressed="false">Monatsansicht: Aus</button>
-			</div>
-			<div class="control-group">
-				<button type="button" class="toggle-btn" id="legend-details-toggle" aria-pressed="false">Monatsdetails: Aus</button>
-			</div>
-			<div class="stats" id="stats" style="display: none;">
-				<div class="stat-item"><span>Endsaldo:</span><strong class="stat-value" id="stat-end">-</strong></div>
-				<div class="stat-item"><span>Einnahmen:</span><strong class="stat-value positive" id="stat-in">-</strong></div>
-				<div class="stat-item"><span>Ausgaben:</span><strong class="stat-value negative" id="stat-out">-</strong></div>
-				<div class="stat-item"><span>Netto:</span><strong class="stat-value" id="stat-net">-</strong></div>
-			</div>
+
+			<div class="highlight-legend" id="highlight-legend"></div>
 		</div>
 	</header>
 
@@ -67,7 +75,6 @@
 			<span id="salary-status-hint">Fallback (> 1.500 €) aktiv</span>
 		</div>
 	</div>
-	<div class="highlight-legend" id="highlight-legend"></div>
 
 	<main>
 		<div class="axis-slider-v" title="Vertikaler Abstand (V)">
@@ -75,7 +82,12 @@
 		</div>
 		<div id="canvas-container">
 			<canvas id="chart"></canvas>
-			<div id="placeholder">Bitte eine CSV-Datei mit deinen Umsätzen laden.</div>
+			<div id="placeholder">
+				<div class="placeholder-card">
+					<p class="placeholder-text">Bitte eine CSV-Datei mit deinen Umsätzen laden.</p>
+					<div id="placeholder-file-slot"></div>
+				</div>
+			</div>
 			<div id="tooltip"></div>
 		</div>
 	</main>
