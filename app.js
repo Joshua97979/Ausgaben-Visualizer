@@ -112,6 +112,17 @@ function setMenuOpen(open) {
 	}
 }
 
+let ignoreMenuCloseUntil = 0;
+
+function openMenuAndFocusStartBalance() {
+	ignoreMenuCloseUntil = performance.now() + 250;
+	setMenuOpen(true);
+	requestAnimationFrame(() => {
+		startBalanceInput.focus({ preventScroll: true });
+		startBalanceInput.select();
+	});
+}
+
 function getHighlightKey(point) {
 	if (!point) return '';
 	return point.iban ? point.iban : NO_IBAN_KEY;
@@ -1595,6 +1606,7 @@ document.addEventListener('click', (e) => {
 	}
 
 	if (!menuDrawer.classList.contains('open')) return;
+	if (performance.now() < ignoreMenuCloseUntil) return;
 	const insideMenu = menuDrawer.contains(e.target) || menuToggle.contains(e.target) || salaryPopover.contains(e.target);
 	if (insideMenu) return;
 	setMenuOpen(false);
@@ -1690,7 +1702,14 @@ window.addEventListener('mouseup', (e) => {
 	const mouseX = e.clientX - rect.left;
 	const mouseY = e.clientY - rect.top;
 	const idx = findNearestPoint(mouseX, mouseY);
-	if (idx > 0) toggleIbanHighlight(idx);
+	if (idx < 0) return;
+
+	if (idx === 0) {
+		openMenuAndFocusStartBalance();
+		return;
+	}
+
+	toggleIbanHighlight(idx);
 });
 
 const topbarObserver = new ResizeObserver(resizeCanvas);
