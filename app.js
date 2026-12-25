@@ -159,6 +159,53 @@ const euroFormatter = new Intl.NumberFormat('de-DE', {
 
 const NO_IBAN_KEY = '__NO_IBAN__';
 
+
+const controlsRow = document.querySelector('.controls');
+const controlsMain = document.querySelector('.controls-main');
+const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
+
+function setToggleButtonsCompact(compact) {
+	for (const btn of compactToggleButtons) {
+		if (!btn) continue;
+		btn.classList.toggle('is-icon-only', compact);
+	}
+}
+
+function needsCompactButtons() {
+	if (!controlsMain) return false;
+	if (controlsMain.scrollWidth > controlsMain.clientWidth + 1) return true;
+
+	const mainRect = controlsMain.getBoundingClientRect();
+	for (const btn of compactToggleButtons) {
+		if (!btn) continue;
+		if (btn.getBoundingClientRect().top > mainRect.top + 6) return true;
+	}
+
+	if (controlsRow && highlightLegend.style.display !== 'none') {
+		const rowRect = controlsRow.getBoundingClientRect();
+		const legendRect = highlightLegend.getBoundingClientRect();
+		if (legendRect.top > rowRect.top + 6) return true;
+	}
+
+	return false;
+}
+
+function syncToggleCompactMode() {
+	if (!controlsMain) return;
+
+	if (monthViewLabel) monthViewToggle.title = monthViewLabel.textContent;
+	if (salaryCycleLabel) salaryCycleToggle.title = salaryCycleLabel.textContent;
+
+	// Erst Volltext testen, damit beim Verbreitern beide gemeinsam wieder aufgeklappt werden
+	setToggleButtonsCompact(false);
+
+	if (needsCompactButtons()) {
+		setToggleButtonsCompact(true);
+	}
+
+	syncTopbarHeight();
+}
+
 function syncFilePickerPlacement() {
 	const hasFile = transactions.length > 0;
 	document.body.classList.toggle('is-empty-state', !hasFile);
@@ -613,6 +660,7 @@ function finalizeMatrixLayout() {
 	void highlightLegend.offsetWidth;
 	requestAnimationFrame(() => {
 		syncMatrixScrollbarGutter();
+		syncToggleCompactMode();
 	});
 }
 
@@ -631,6 +679,7 @@ function renderHighlightLegend() {
 		highlightLegend.classList.remove('is-matrix');
 		highlightLegend.innerHTML = '';
 		syncTopbarHeight();
+		syncToggleCompactMode();
 		return;
 	}
 
@@ -652,6 +701,7 @@ function renderHighlightLegend() {
 		highlightLegend.style.display = 'block';
 		finalizeMatrixLayout();
 		syncTopbarHeight();
+		syncToggleCompactMode();
 		return;
 	}
 
@@ -672,6 +722,7 @@ function renderHighlightLegend() {
 	highlightLegend.innerHTML = chips.join('');
 	highlightLegend.style.display = 'flex';
 	syncTopbarHeight();
+	syncToggleCompactMode();
 }
 
 function setLegendDetails(active) {
@@ -774,6 +825,8 @@ function setMonthOverview(active) {
 		monthViewToggle.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
 	}
 	document.body.classList.toggle('is-month-overview', active);
+	
+	syncToggleCompactMode();
 
 	if (!active) {
 		renderHighlightLegend();
@@ -799,6 +852,8 @@ function setSalaryCycle(active) {
 	} else {
 		salaryCycleToggle.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
 	}
+	
+	syncToggleCompactMode();
 	draw();
 }
 
@@ -877,6 +932,7 @@ function resizeCanvas() {
 	canvas.height = rect.height * dpr;
 	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 	if (salaryPopover.classList.contains('open')) positionSalaryPopover();
+	requestAnimationFrame(() => syncToggleCompactMode());
 	draw();
 }
 

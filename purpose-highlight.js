@@ -273,6 +273,7 @@
 			highlightLegend.classList.remove('is-matrix');
 			highlightLegend.innerHTML = '';
 			if (typeof syncTopbarHeight === 'function') syncTopbarHeight();
+			if (typeof syncToggleCompactMode === 'function') syncToggleCompactMode();
 			return;
 		}
 
@@ -308,6 +309,7 @@
 				window.finalizeHighlightLegendLayout();
 			}
 			if (typeof syncTopbarHeight === 'function') syncTopbarHeight();
+			if (typeof syncToggleCompactMode === 'function') syncToggleCompactMode();
 			return;
 		}
 

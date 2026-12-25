@@ -1247,8 +1247,22 @@ body.is-month-overview .highlight-legend {
 
 #month-view-toggle,
 #salary-cycle-toggle {
-	width: 212px;
-	flex: 0 0 212px;
+	width: auto;
+	min-width: 212px;
+	flex: 0 0 auto;
+}
+
+#salary-cycle-toggle.is-icon-only,
+#month-view-toggle.is-icon-only {
+	min-width: 42px;
+	width: 42px;
+	padding: 0;
+	justify-content: center;
+	gap: 0;
+}
+
+.toggle-btn.is-icon-only > span:last-child {
+	display: none;
 }
 
 .toggle-btn > span:last-child {
