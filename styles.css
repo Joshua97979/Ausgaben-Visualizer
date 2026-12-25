@@ -1292,3 +1292,26 @@ body.is-month-overview .highlight-legend {
 #salary-cycle-toggle[aria-pressed="true"]:hover .toggle-btn-icon text {
 	stroke: #d62c1d;
 }
+
+.control-group label[for="threshold-amount"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.threshold-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+	color: var(--text);
+}
+
+.threshold-icon svg {
+	width: 22px;
+	height: 22px;
+	display: block;
+	overflow: visible;
+}

@@ -45,19 +45,26 @@
 					<div class="stat-item"><span>Ausgaben</span><strong class="stat-value negative" id="stat-out">-</strong></div>
 				</div>
 				<div class="control-group">
-					<label for="threshold-amount">Anzeige ab Betrag (€):</label>
+					<label for="threshold-amount">
+						<span class="threshold-icon" aria-hidden="true">
+							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="7.5 5.5 21.5 14 7.5 22.5" />
+							</svg>
+						</span>
+						<span>Anzeige ab Betrag (€):</span>
+					</label>
 					<input type="number" id="threshold-amount" step="0.01" min="0" value="99999">
 				</div>
 				<div class="control-group">
 					<button type="button" class="toggle-btn" id="salary-cycle-toggle" aria-pressed="false">
 						<span class="toggle-btn-icon" id="salary-cycle-icon" aria-hidden="true"></span>
-						<span id="salary-cycle-label">Gehaltszyklus: Aus</span>
+						<span id="salary-cycle-label">Gehaltszyklus Aus</span>
 					</button>
 				</div>
 				<div class="control-group">
 					<button type="button" class="toggle-btn" id="month-view-toggle" aria-pressed="false">
 						<span class="toggle-btn-icon" id="month-view-icon" aria-hidden="true"></span>
-						<span id="month-view-label">Monatsansicht: Aus</span>
+						<span id="month-view-label">Monatsansicht Aus</span>
 					</button>
 				</div>
 			</div>

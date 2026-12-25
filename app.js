@@ -820,9 +820,9 @@ function setMonthOverview(active) {
 		monthViewIcon.innerHTML = active ? MONTH_VIEW_ICON_SVG : DAY_VIEW_ICON_SVG;
 	}
 	if (monthViewLabel) {
-		monthViewLabel.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+		monthViewLabel.textContent = active ? 'Monatsansicht An' : 'Monatsansicht Aus';
 	} else {
-		monthViewToggle.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+		monthViewToggle.textContent = active ? 'Monatsansicht An' : 'Monatsansicht Aus';
 	}
 	document.body.classList.toggle('is-month-overview', active);
 	
@@ -848,9 +848,9 @@ function setSalaryCycle(active) {
 		salaryCycleIcon.innerHTML = active ? CYCLE_ICON_EURO_SVG : CYCLE_ICON_MONTH_SVG;
 	}
 	if (salaryCycleLabel) {
-		salaryCycleLabel.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
+		salaryCycleLabel.textContent = active ? 'Gehaltszyklus An' : 'Gehaltszyklus Aus';
 	} else {
-		salaryCycleToggle.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
+		salaryCycleToggle.textContent = active ? 'Gehaltszyklus An' : 'Gehaltszyklus Aus';
 	}
 	
 	syncToggleCompactMode();
