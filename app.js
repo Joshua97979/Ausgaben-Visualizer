@@ -28,6 +28,81 @@ const csvFilePicker = document.getElementById('csv-file-picker');
 const menuFileSlot = document.getElementById('menu-file-slot');
 const placeholderFileSlot = document.getElementById('placeholder-file-slot');
 
+const salaryCycleIcon = document.getElementById('salary-cycle-icon');
+const salaryCycleLabel = document.getElementById('salary-cycle-label');
+const monthViewIcon = document.getElementById('month-view-icon');
+const monthViewLabel = document.getElementById('month-view-label');
+
+const CYCLE_ICON_MONTH_SVG = `
+	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M 4.5 9.6 A 10.5 10.5 0 0 1 24.0 12.7" />
+		<polyline points="20.4 10.5 24.0 12.7 25.0 8.6" />
+		<path d="M 23.5 18.4 A 10.5 10.5 0 0 1 4.0 15.3" />
+		<polyline points="7.6 17.5 4.0 15.3 3.0 19.4" />
+		<text
+			x="14"
+			y="16.9"
+			text-anchor="middle"
+			textLength="7.4"
+			lengthAdjust="spacingAndGlyphs"
+			fill="currentColor"
+			font-size="8.2"
+			font-weight="700"
+			font-family="system-ui, sans-serif"
+		>M</text>
+	</svg>
+`;
+
+const CYCLE_ICON_EURO_SVG = `
+	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M 4.5 9.6 A 10.5 10.5 0 0 1 24.0 12.7" />
+		<polyline points="20.4 10.5 24.0 12.7 25.0 8.6" />
+		<path d="M 23.5 18.4 A 10.5 10.5 0 0 1 4.0 15.3" />
+		<polyline points="7.6 17.5 4.0 15.3 3.0 19.4" />
+		<text
+			x="14"
+			y="17.0"
+			text-anchor="middle"
+			textLength="7.0"
+			lengthAdjust="spacingAndGlyphs"
+			fill="currentColor"
+			font-size="8.4"
+			font-weight="700"
+			font-family="system-ui, sans-serif"
+		>€</text>
+	</svg>
+`;
+
+const MONTH_VIEW_ICON_SVG = `
+	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+		<rect x="3.5" y="6" width="21" height="18.5" rx="3" />
+		<line x1="3.5" y1="11.2" x2="24.5" y2="11.2" />
+		<rect x="7.5" y="2.8" width="2.8" height="5.2" rx="1.4" />
+		<rect x="17.7" y="2.8" width="2.8" height="5.2" rx="1.4" />
+		<line x1="8.2" y1="20.4" x2="20" y2="14.6" />
+		<circle cx="8.2" cy="20.4" r="2.1" fill="currentColor" stroke="none" />
+		<circle cx="20" cy="14.6" r="2.1" fill="currentColor" stroke="none" />
+	</svg>
+`;
+
+const DAY_VIEW_ICON_SVG = `
+	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+		<rect x="3.5" y="6" width="21" height="18.5" rx="3" />
+		<line x1="3.5" y1="11.2" x2="24.5" y2="11.2" />
+		<rect x="7.5" y="2.8" width="2.8" height="5.2" rx="1.4" />
+		<rect x="17.7" y="2.8" width="2.8" height="5.2" rx="1.4" />
+		<polyline points="6.8 20.5 9.4 16.2 11.8 19.2 14.3 13.4 16.6 18.8 18.8 14.8 20.8 17.6 22.3 14.2" />
+		<circle cx="6.8" cy="20.5" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="9.4" cy="16.2" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="11.8" cy="19.2" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="14.3" cy="13.4" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="16.6" cy="18.8" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="18.8" cy="14.8" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="20.8" cy="17.6" r="1.35" fill="currentColor" stroke="none" />
+		<circle cx="22.3" cy="14.2" r="1.35" fill="currentColor" stroke="none" />
+	</svg>
+`;
+
 const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const MIN_DAY_LINE_SPACING = 14;
 const DEFAULT_POINT_SPACING = 2;
@@ -690,7 +765,14 @@ function resetView() {
 function setMonthOverview(active) {
 	monthOverviewActive = active;
 	monthViewToggle.setAttribute('aria-pressed', String(active));
-	monthViewToggle.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+	if (monthViewIcon) {
+		monthViewIcon.innerHTML = active ? MONTH_VIEW_ICON_SVG : DAY_VIEW_ICON_SVG;
+	}
+	if (monthViewLabel) {
+		monthViewLabel.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+	} else {
+		monthViewToggle.textContent = active ? 'Monatsansicht: An' : 'Monatsansicht: Aus';
+	}
 	document.body.classList.toggle('is-month-overview', active);
 
 	if (!active) {
@@ -709,7 +791,14 @@ function setMonthOverview(active) {
 function setSalaryCycle(active) {
 	salaryCycleActive = active;
 	salaryCycleToggle.setAttribute('aria-pressed', String(active));
-	salaryCycleToggle.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
+	if (salaryCycleIcon) {
+		salaryCycleIcon.innerHTML = active ? CYCLE_ICON_EURO_SVG : CYCLE_ICON_MONTH_SVG;
+	}
+	if (salaryCycleLabel) {
+		salaryCycleLabel.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
+	} else {
+		salaryCycleToggle.textContent = active ? 'Gehaltszyklus: An' : 'Gehaltszyklus: Aus';
+	}
 	draw();
 }
 
@@ -1718,6 +1807,8 @@ topbarObserver.observe(topbar);
 window.addEventListener('resize', resizeCanvas);
 loadSpacing();
 syncSalaryShiftUi();
+setSalaryCycle(false);
+setMonthOverview(false);
 syncSalaryUi();
 resizeCanvas();
 syncFilePickerPlacement();
