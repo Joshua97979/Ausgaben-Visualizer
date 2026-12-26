@@ -190,11 +190,17 @@ function needsCompactButtons() {
 	return false;
 }
 
+function getToggleLabelText(labelEl, active) {
+	if (!labelEl) return '';
+	const target = labelEl.querySelector(active ? '.label-on' : '.label-off');
+	return (target ? target.textContent : labelEl.textContent || '').trim();
+}
+
 function syncToggleCompactMode() {
 	if (!controlsMain) return;
 
-	if (monthViewLabel) monthViewToggle.title = monthViewLabel.textContent;
-	if (salaryCycleLabel) salaryCycleToggle.title = salaryCycleLabel.textContent;
+	if (monthViewLabel) monthViewToggle.title = getToggleLabelText(monthViewLabel, monthOverviewActive);
+	if (salaryCycleLabel) salaryCycleToggle.title = getToggleLabelText(salaryCycleLabel, salaryCycleActive);
 
 	// Erst Volltext testen, damit beim Verbreitern beide gemeinsam wieder aufgeklappt werden
 	setToggleButtonsCompact(false);
@@ -819,13 +825,11 @@ function setMonthOverview(active) {
 	if (monthViewIcon) {
 		monthViewIcon.innerHTML = active ? MONTH_VIEW_ICON_SVG : DAY_VIEW_ICON_SVG;
 	}
-	if (monthViewLabel) {
-		monthViewLabel.textContent = active ? 'Monatsansicht An' : 'Monatsansicht Aus';
-	} else {
+	if (!monthViewLabel) {
 		monthViewToggle.textContent = active ? 'Monatsansicht An' : 'Monatsansicht Aus';
 	}
 	document.body.classList.toggle('is-month-overview', active);
-	
+
 	syncToggleCompactMode();
 
 	if (!active) {
@@ -847,12 +851,10 @@ function setSalaryCycle(active) {
 	if (salaryCycleIcon) {
 		salaryCycleIcon.innerHTML = active ? CYCLE_ICON_EURO_SVG : CYCLE_ICON_MONTH_SVG;
 	}
-	if (salaryCycleLabel) {
-		salaryCycleLabel.textContent = active ? 'Gehaltszyklus An' : 'Gehaltszyklus Aus';
-	} else {
+	if (!salaryCycleLabel) {
 		salaryCycleToggle.textContent = active ? 'Gehaltszyklus An' : 'Gehaltszyklus Aus';
 	}
-	
+
 	syncToggleCompactMode();
 	draw();
 }

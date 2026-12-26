@@ -211,6 +211,26 @@ input[type="number"] {
 	overflow: visible;
 }
 
+.toggle-btn-label {
+	display: grid;
+	align-items: center;
+	min-width: 0;
+}
+
+.toggle-btn-label > span {
+	grid-area: 1 / 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#salary-cycle-toggle[aria-pressed="false"] .label-on,
+#salary-cycle-toggle[aria-pressed="true"] .label-off,
+#month-view-toggle[aria-pressed="false"] .label-on,
+#month-view-toggle[aria-pressed="true"] .label-off {
+	visibility: hidden;
+}
+
 .toggle-btn:hover {
 	background: #525252;
 }
@@ -272,7 +292,7 @@ input[type="number"] {
 }
 
 .highlight-legend {
-	position: static; /* kein fixed mehr */
+	position: static;
 	display: none;
 	flex-wrap: wrap;
 	justify-content: flex-end;
@@ -806,7 +826,7 @@ input[type="range"].slider-v {
 	width: 6px;
 }
 
-/* Thumb für Chrome, Edge, Safari */
+									 
 input[type="range"].slider-h::-webkit-slider-thumb,
 input[type="range"].slider-v::-webkit-slider-thumb {
 	-webkit-appearance: none;
@@ -827,7 +847,7 @@ input[type="range"].slider-v:active::-webkit-slider-thumb {
 	transform: scale(1.1);
 }
 
-/* Thumb für Firefox */
+						
 input[type="range"].slider-h::-moz-range-thumb,
 input[type="range"].slider-v::-moz-range-thumb {
 	width: 14px;
@@ -1224,40 +1244,41 @@ body.is-month-overview .highlight-legend {
 	box-shadow: none;
 }
 
-/* Scrollbar-Styling für Chrome, Edge und Safari */
+													
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+	width: 8px;
+	height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1c1c1c;
-  border-radius: 4px;
+	background: #1c1c1c;
+	border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #444;
-  border-radius: 4px;
-  border: 2px solid #1c1c1c; /* Erzeugt einen sauberen Abstand zum Track */
+	background: #444;
+	border-radius: 4px;
+	border: 2px solid #1c1c1c;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+	background: #555;
 }
 
 #month-view-toggle,
 #salary-cycle-toggle {
 	width: auto;
-	min-width: 212px;
+	min-width: 0;
 	flex: 0 0 auto;
+	padding-left: 8px;
+	padding-right: 0.85rem;
 }
 
 #salary-cycle-toggle.is-icon-only,
 #month-view-toggle.is-icon-only {
 	min-width: 42px;
 	width: 42px;
-	padding: 0;
-	justify-content: center;
+	padding: 0 8px;
 	gap: 0;
 }
 
