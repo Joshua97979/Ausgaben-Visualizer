@@ -186,29 +186,6 @@ function setThresholdExpanded(expanded) {
 	syncToggleCompactMode();
 }
 
-function syncToggleCompactMode() {
-	if (!controlsMain) return;
-
-	if (monthViewLabel) monthViewToggle.title = getToggleLabelText(monthViewLabel, monthOverviewActive);
-	if (salaryCycleLabel) salaryCycleToggle.title = getToggleLabelText(salaryCycleLabel, salaryCycleActive);
-
-	// Solange der Input-Fokus-Modus aktiv ist, bleibt alles andere ausgeblendet
-	if (thresholdExpanded) {
-		syncTopbarHeight();
-		return;
-	}
-
-	// Erst Volltext testen, damit beim Verbreitern alle gemeinsam wieder aufgeklappt werden
-	setToggleButtonsCompact(false);
-
-	if (needsCompactButtons()) {
-		setToggleButtonsCompact(true);
-	}
-
-	syncTopbarHeight();
-}
-
-
 const controlsRow = document.querySelector('.controls');
 const controlsMain = document.querySelector('.controls-main');
 const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
