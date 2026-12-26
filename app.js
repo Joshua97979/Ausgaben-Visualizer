@@ -1740,6 +1740,12 @@ salaryShiftToggle.addEventListener('click', () => {
 	salaryCycleShift = salaryCycleShift === 0 ? 1 : (salaryCycleShift === 1 ? -1 : 0);
 	saveSalaryCycleShift();
 	syncSalaryShiftUi();
+
+	if (menuDrawer.contains(salaryShiftToggle) && !salaryCycleActive) {
+		setSalaryCycle(true);
+		return;
+	}
+
 	draw();
 });
 
