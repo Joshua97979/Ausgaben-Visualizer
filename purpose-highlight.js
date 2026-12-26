@@ -244,7 +244,7 @@
 		renderCombinedLegend();
 		draw();
 	}
-	
+
 	let lastLegendSignature = '';
 
 	function getCombinedLegendSignature() {
@@ -269,7 +269,7 @@
 		lastLegendSignature = sig;
 
 		if (monthOverviewActive || (highlightedIbans.size === 0 && purposeHighlights.size === 0)) {
-			highlightLegend.style.display = 'none';
+			highlightLegend.style.display = 'flex';
 			highlightLegend.classList.remove('is-matrix');
 			highlightLegend.innerHTML = '';
 			if (typeof syncTopbarHeight === 'function') syncTopbarHeight();

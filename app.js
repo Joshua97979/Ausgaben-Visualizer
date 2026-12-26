@@ -163,8 +163,6 @@ const euroFormatter = new Intl.NumberFormat('de-DE', {
 
 const NO_IBAN_KEY = '__NO_IBAN__';
 
-
-
 let thresholdExpanded = false;
 
 function setThresholdExpanded(expanded) {
@@ -186,7 +184,6 @@ function setThresholdExpanded(expanded) {
 	syncToggleCompactMode();
 }
 
-const controlsRow = document.querySelector('.controls');
 const controlsMain = document.querySelector('.controls-main');
 const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
 
@@ -201,22 +198,8 @@ function setToggleButtonsCompact(compact) {
 }
 
 function needsCompactButtons() {
-	if (!controlsMain) return false;
-	if (controlsMain.scrollWidth > controlsMain.clientWidth + 1) return true;
-
-	const mainRect = controlsMain.getBoundingClientRect();
-	for (const btn of compactToggleButtons) {
-		if (!btn) continue;
-		if (btn.getBoundingClientRect().top > mainRect.top + 6) return true;
-	}
-
-	if (controlsRow && highlightLegend.style.display !== 'none') {
-		const rowRect = controlsRow.getBoundingClientRect();
-		const legendRect = highlightLegend.getBoundingClientRect();
-		if (legendRect.top > rowRect.top + 6) return true;
-	}
-
-	return false;
+	if (!controlsMain || thresholdExpanded) return false;
+	return controlsMain.scrollWidth > controlsMain.clientWidth + 1;
 }
 
 function getToggleLabelText(labelEl, active) {
@@ -231,11 +214,20 @@ function syncToggleCompactMode() {
 	if (monthViewLabel) monthViewToggle.title = getToggleLabelText(monthViewLabel, monthOverviewActive);
 	if (salaryCycleLabel) salaryCycleToggle.title = getToggleLabelText(salaryCycleLabel, salaryCycleActive);
 
-	// Erst Volltext testen, damit beim Verbreitern beide gemeinsam wieder aufgeklappt werden
-	setToggleButtonsCompact(false);
+											 
+								
 
+	if (thresholdExpanded) {
+		syncTopbarHeight();
+		return;
+	}
+
+	setToggleButtonsCompact(false);
 	if (needsCompactButtons()) {
 		setToggleButtonsCompact(true);
+							  
+											
+   
 	}
 
 	syncTopbarHeight();
@@ -523,7 +515,6 @@ function updateStats(endBalance, totalIn, totalOut) {
 	syncTopbarHeight();
 }
 
-
 function buildHighlightMatrixHtml(groups) {
 	const monthMap = new Map();
 	const yearTotalsMap = new Map();
@@ -710,7 +701,7 @@ function renderHighlightLegend() {
 	lastLegendSignature = sig;
 
 	if (monthOverviewActive || highlightedIbans.size === 0) {
-		highlightLegend.style.display = 'none';
+		highlightLegend.style.display = 'flex';
 		highlightLegend.classList.remove('is-matrix');
 		highlightLegend.innerHTML = '';
 		syncTopbarHeight();
@@ -870,7 +861,7 @@ function setMonthOverview(active) {
 	hoveredIndex = -1;
 	tooltip.style.display = 'none';
 	canvas.style.cursor = 'grab';
-	highlightLegend.style.display = 'none';
+	renderHighlightLegend();
 	draw();
 }
 
@@ -1403,8 +1394,7 @@ function draw() {
 		ctx.fillStyle = '#b8b8b8';
 		ctx.fillText(euroFormatter.format(val), PADDING.left - 10, y);
 	}
-	
-	// Linker Rand des Diagrammbereichs (passend zur unteren Linie)
+
 	ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
 	ctx.lineWidth = 1;
 	ctx.beginPath();
@@ -1893,7 +1883,6 @@ topbarObserver.observe(topbar);
 
 window.addEventListener('resize', resizeCanvas);
 
-
 if (thresholdExpandBtn) {
 	thresholdExpandBtn.addEventListener('click', () => {
 		setThresholdExpanded(true);
@@ -1905,7 +1894,6 @@ if (thresholdBackBtn) {
 		setThresholdExpanded(false);
 	});
 }
-
 
 loadSpacing();
 syncSalaryShiftUi();

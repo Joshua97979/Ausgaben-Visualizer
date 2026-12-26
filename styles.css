@@ -9,6 +9,7 @@
 	--green-dark: #27400c;
 	--red: #ef4444;
 	--topbar-height: 68px;
+	--legend-slot-width: 35%;
 }
 
 * {
@@ -22,7 +23,7 @@ body {
 	color: var(--text);
 	display: flex;
 	flex-direction: column;
-	min-width: 600px;
+	min-width: 936px;
 	width: 100vw;
 	height: 100dvh;
 	overflow-x: auto;
@@ -31,7 +32,7 @@ body {
 
 .topbar {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 0.65rem;
@@ -47,7 +48,7 @@ body {
 
 .controls {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: flex-start;
 	gap: 0.65rem;
 	width: 100%;
@@ -70,10 +71,10 @@ body {
 
 .controls-main {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: stretch;
 	gap: 0.65rem;
-	flex: 1 1 420px;
+	flex: 1 1 0;
 	min-width: 0;
 	margin-left: 1.85rem;
 }
@@ -293,15 +294,21 @@ input[type="number"] {
 
 .highlight-legend {
 	position: static;
-	display: none;
+	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
 	align-items: flex-start;
 	gap: 0.45rem;
-	flex: 0 1 auto;
+	flex: 0 0 var(--legend-slot-width);
+	width: var(--legend-slot-width);
+	max-width: var(--legend-slot-width);
+	min-width: 0;
 	margin-left: auto;
-	max-width: min(760px, 100%);
 	pointer-events: auto;
+}
+
+.highlight-legend:empty {
+	visibility: hidden;
 }
 
 .legend-chip {
@@ -768,38 +775,6 @@ footer {
 	white-space: nowrap;
 }
 
-input[type="range"].slider-h {
-	flex: 1 1 auto;
-	min-width: 120px;
-	accent-color: var(--accent);
-	cursor: pointer;
-	margin: 0;
-}
-
-input[type="range"].slider-v {
-	writing-mode: vertical-lr;
-	direction: rtl;
-	flex: 1 1 auto;
-	min-height: 120px;
-	width: 22px;
-	accent-color: var(--accent);
-	cursor: pointer;
-	margin: 0;
-}
-
-@media (max-width: 900px) {
-	.topbar {
-		padding: 0.65rem 2.00rem 0;
-	}
-
-	.stats {
-		margin-left: 0;
-		width: 100%;
-		justify-content: space-between;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-
 input[type="range"].slider-h,
 input[type="range"].slider-v {
 	-webkit-appearance: none;
@@ -826,7 +801,6 @@ input[type="range"].slider-v {
 	width: 6px;
 }
 
-									 
 input[type="range"].slider-h::-webkit-slider-thumb,
 input[type="range"].slider-v::-webkit-slider-thumb {
 	-webkit-appearance: none;
@@ -847,7 +821,6 @@ input[type="range"].slider-v:active::-webkit-slider-thumb {
 	transform: scale(1.1);
 }
 
-						
 input[type="range"].slider-h::-moz-range-thumb,
 input[type="range"].slider-v::-moz-range-thumb {
 	width: 14px;
@@ -869,15 +842,14 @@ input[type="range"].slider-v:hover::-moz-range-thumb {
 }
 
 body.is-month-overview .highlight-legend {
-	display: none !important;
+	visibility: hidden;
 }
-
 
 .highlight-legend.is-matrix {
 	display: block;
-	flex: 0 1 auto;
-	width: auto;
-	max-width: min(35vw, 100%);
+	flex: 0 0 var(--legend-slot-width);
+	width: var(--legend-slot-width);
+	max-width: var(--legend-slot-width);
 	min-width: 0;
 	transform: translateZ(0);
 }
@@ -886,7 +858,7 @@ body.is-month-overview .highlight-legend {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
-	width: fit-content;
+	width: 100%;
 	max-width: 100%;
 	min-width: 0;
 	margin-left: auto;
@@ -1077,7 +1049,6 @@ body.is-month-overview .highlight-legend {
 	padding-right: 0.45rem;
 }
 
-
 .legend-chip-header {
 	display: flex;
 	align-items: center;
@@ -1135,7 +1106,6 @@ body.is-month-overview .highlight-legend {
 .legend-matrix-table tbody tr.is-year-subtotal:hover td:first-child {
 	background: rgba(58, 58, 58, 0.98);
 }
-
 
 .control-group--menu {
 	position: relative;
@@ -1244,7 +1214,6 @@ body.is-month-overview .highlight-legend {
 	box-shadow: none;
 }
 
-													
 ::-webkit-scrollbar {
 	width: 8px;
 	height: 8px;
