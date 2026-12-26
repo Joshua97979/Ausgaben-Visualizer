@@ -1336,3 +1336,66 @@ body.is-month-overview .highlight-legend {
 	display: block;
 	overflow: visible;
 }
+
+.threshold-back-btn,
+.threshold-expand-btn {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	padding: 0;
+	flex: 0 0 auto;
+	background: var(--panel);
+	color: var(--text);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 999px;
+	cursor: pointer;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.threshold-back-btn:hover,
+.threshold-expand-btn:hover {
+	background: #525252;
+}
+
+.threshold-back-btn svg,
+.threshold-expand-btn svg {
+	width: 22px;
+	height: 22px;
+	display: block;
+}
+
+.control-group--threshold {
+	padding-left: 9px;
+	gap: 0.45rem;
+}
+
+.control-group--threshold.is-icon-only {
+	padding: 0;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding-left: 0;
+	gap: 0;
+}
+
+.control-group--threshold.is-icon-only .threshold-expand-btn {
+	display: inline-flex;
+}
+
+.control-group--threshold.is-icon-only label[for="threshold-amount"],
+.control-group--threshold.is-icon-only #threshold-amount {
+	display: none;
+}
+
+.controls-main.is-threshold-expanded .threshold-back-btn {
+	display: inline-flex;
+}
+
+.controls-main.is-threshold-expanded .stats,
+.controls-main.is-threshold-expanded .control-group:has(#salary-cycle-toggle),
+.controls-main.is-threshold-expanded .control-group:has(#month-view-toggle) {
+	display: none !important;
+}

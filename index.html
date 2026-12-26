@@ -38,13 +38,26 @@
 				</div>
 			</div>
 			<div class="controls-main">
+				<button type="button" class="threshold-back-btn" id="threshold-back-btn" aria-label="Zurück" title="Zurück">
+					<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="22" y1="14" x2="6.5" y2="14" />
+						<polyline points="12.5 9.2 6.5 14 12.5 18.8" />
+					</svg>
+				</button>
 				<div class="stats" id="stats" style="display: none;">
 					<div class="stat-item"><span>Endsaldo</span><strong class="stat-value" id="stat-end">-</strong></div>
 					<div class="stat-item"><span>Netto</span><strong class="stat-value" id="stat-net">-</strong></div>
 					<div class="stat-item"><span>Einnahmen</span><strong class="stat-value positive" id="stat-in">-</strong></div>
 					<div class="stat-item"><span>Ausgaben</span><strong class="stat-value negative" id="stat-out">-</strong></div>
 				</div>
-				<div class="control-group">
+				<div class="control-group control-group--threshold" id="threshold-group">
+					<button type="button" class="threshold-expand-btn" id="threshold-expand-btn" aria-label="Anzeige ab Betrag öffnen" title="Anzeige ab Betrag">
+						<span class="threshold-icon" aria-hidden="true">
+							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="7.5 5.5 21.5 14 7.5 22.5" />
+							</svg>
+						</span>
+					</button>
 					<label for="threshold-amount">
 						<span class="threshold-icon" aria-hidden="true">
 							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">

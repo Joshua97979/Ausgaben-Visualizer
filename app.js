@@ -33,6 +33,10 @@ const salaryCycleLabel = document.getElementById('salary-cycle-label');
 const monthViewIcon = document.getElementById('month-view-icon');
 const monthViewLabel = document.getElementById('month-view-label');
 
+const thresholdGroup = document.getElementById('threshold-group');
+const thresholdExpandBtn = document.getElementById('threshold-expand-btn');
+const thresholdBackBtn = document.getElementById('threshold-back-btn');
+
 const CYCLE_ICON_MONTH_SVG = `
 	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M 4.5 9.6 A 10.5 10.5 0 0 1 24.0 12.7" />
@@ -160,6 +164,51 @@ const euroFormatter = new Intl.NumberFormat('de-DE', {
 const NO_IBAN_KEY = '__NO_IBAN__';
 
 
+
+let thresholdExpanded = false;
+
+function setThresholdExpanded(expanded) {
+	thresholdExpanded = Boolean(expanded);
+	if (controlsMain) {
+		controlsMain.classList.toggle('is-threshold-expanded', thresholdExpanded);
+	}
+
+	if (thresholdExpanded) {
+		if (thresholdGroup) thresholdGroup.classList.remove('is-icon-only');
+		syncTopbarHeight();
+		requestAnimationFrame(() => {
+			thresholdInput.focus({ preventScroll: true });
+			thresholdInput.select();
+		});
+		return;
+	}
+
+	syncToggleCompactMode();
+}
+
+function syncToggleCompactMode() {
+	if (!controlsMain) return;
+
+	if (monthViewLabel) monthViewToggle.title = getToggleLabelText(monthViewLabel, monthOverviewActive);
+	if (salaryCycleLabel) salaryCycleToggle.title = getToggleLabelText(salaryCycleLabel, salaryCycleActive);
+
+	// Solange der Input-Fokus-Modus aktiv ist, bleibt alles andere ausgeblendet
+	if (thresholdExpanded) {
+		syncTopbarHeight();
+		return;
+	}
+
+	// Erst Volltext testen, damit beim Verbreitern alle gemeinsam wieder aufgeklappt werden
+	setToggleButtonsCompact(false);
+
+	if (needsCompactButtons()) {
+		setToggleButtonsCompact(true);
+	}
+
+	syncTopbarHeight();
+}
+
+
 const controlsRow = document.querySelector('.controls');
 const controlsMain = document.querySelector('.controls-main');
 const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
@@ -168,6 +217,9 @@ function setToggleButtonsCompact(compact) {
 	for (const btn of compactToggleButtons) {
 		if (!btn) continue;
 		btn.classList.toggle('is-icon-only', compact);
+	}
+	if (thresholdGroup) {
+		thresholdGroup.classList.toggle('is-icon-only', compact);
 	}
 }
 
@@ -1863,6 +1915,21 @@ const topbarObserver = new ResizeObserver(resizeCanvas);
 topbarObserver.observe(topbar);
 
 window.addEventListener('resize', resizeCanvas);
+
+
+if (thresholdExpandBtn) {
+	thresholdExpandBtn.addEventListener('click', () => {
+		setThresholdExpanded(true);
+	});
+}
+
+if (thresholdBackBtn) {
+	thresholdBackBtn.addEventListener('click', () => {
+		setThresholdExpanded(false);
+	});
+}
+
+
 loadSpacing();
 syncSalaryShiftUi();
 setSalaryCycle(false);
