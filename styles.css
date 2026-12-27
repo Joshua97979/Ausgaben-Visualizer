@@ -506,7 +506,11 @@ body.is-empty-state main {
 }
 
 .tt-amount.negative {
-	color: var(--red);
+	background: #e0827d;
+	color: #3d0c0a;
+	padding: 0.05rem 0.4rem;
+	border-radius: 6px;
+	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
 
