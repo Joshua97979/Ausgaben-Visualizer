@@ -36,6 +36,10 @@ const monthViewLabel = document.getElementById('month-view-label');
 const thresholdGroup = document.getElementById('threshold-group');
 const thresholdExpandBtn = document.getElementById('threshold-expand-btn');
 const thresholdBackBtn = document.getElementById('threshold-back-btn');
+const searchGroup = document.getElementById('search-group');
+const searchExpandBtn = document.getElementById('search-expand-btn');
+const searchInput = document.getElementById('search-input');
+const searchClearBtn = document.getElementById('search-clear-btn');
 
 const CYCLE_ICON_MONTH_SVG = `
 	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -164,11 +168,14 @@ const euroFormatter = new Intl.NumberFormat('de-DE', {
 const NO_IBAN_KEY = '__NO_IBAN__';
 
 let thresholdExpanded = false;
+let searchExpanded = false;
 
 function setThresholdExpanded(expanded) {
 	thresholdExpanded = Boolean(expanded);
+	if (thresholdExpanded) searchExpanded = false;
 	if (controlsMain) {
 		controlsMain.classList.toggle('is-threshold-expanded', thresholdExpanded);
+		controlsMain.classList.toggle('is-search-expanded', searchExpanded);
 	}
 
 	if (thresholdExpanded) {
@@ -184,6 +191,92 @@ function setThresholdExpanded(expanded) {
 	syncToggleCompactMode();
 }
 
+function setSearchExpanded(expanded) {
+	searchExpanded = Boolean(expanded);
+	if (searchExpanded) thresholdExpanded = false;
+	if (controlsMain) {
+		controlsMain.classList.toggle('is-search-expanded', searchExpanded);
+		controlsMain.classList.toggle('is-threshold-expanded', thresholdExpanded);
+	}
+
+	if (searchExpanded) {
+		if (searchGroup) searchGroup.classList.remove('is-icon-only');
+		syncTopbarHeight();
+		requestAnimationFrame(() => {
+			if (!searchInput) return;
+			searchInput.focus({ preventScroll: true });
+		});
+		return;
+	}
+
+	syncToggleCompactMode();
+}
+
+function syncSearchClearButton() {
+	if (!searchClearBtn || !searchInput) return;
+	searchClearBtn.hidden = searchInput.value.length === 0;
+}
+
+let cachedSearchQuery = '';
+let cachedSearchPointsRef = null;
+let cachedSearchMatches = null;
+
+function getActiveSearchQuery() {
+	if (monthOverviewActive || !searchInput) return '';
+	return searchInput.value.trim().toLowerCase();
+}
+
+function pointMatchesSearch(point, query) {
+	if (!point || !query) return false;
+
+	const amountText = euroFormatter.format(point.amount).replace(/\u00a0/g, ' ').toLowerCase();
+	const amountComma = point.amount.toFixed(2).replace('.', ',');
+	const amountRaw = String(point.amount).toLowerCase();
+	if (amountText.includes(query) || amountComma.includes(query) || amountRaw.includes(query)) {
+		return true;
+	}
+
+	const iban = (point.iban || '').toLowerCase();
+	const ibanDisplay = iban ? formatIbanDisplay(point.iban).toLowerCase() : '';
+	if (iban.includes(query) || ibanDisplay.includes(query)) return true;
+
+	const purpose = (point.purpose || '').toLowerCase();
+	if (purpose.includes(query)) return true;
+
+	const payee = (point.payee || '').toLowerCase();
+	return payee.includes(query);
+}
+
+function getSearchMatchMask(query = getActiveSearchQuery()) {
+	if (!query) return null;
+	if (cachedSearchQuery === query && cachedSearchPointsRef === points && cachedSearchMatches) {
+		return cachedSearchMatches;
+	}
+
+	const mask = new Uint8Array(points.length);
+	for (let i = 0; i < points.length; i++) {
+		mask[i] = pointMatchesSearch(points[i], query) ? 1 : 0;
+	}
+
+	cachedSearchQuery = query;
+	cachedSearchPointsRef = points;
+	cachedSearchMatches = mask;
+	return mask;
+}
+
+function isPointVisible(index, matchMask = getSearchMatchMask()) {
+	if (!matchMask) return true;
+	return matchMask[index] === 1;
+}
+
+function handleSearchInputChange() {
+	syncSearchClearButton();
+	hoveredIndex = -1;
+	tooltip.style.display = 'none';
+	canvas.style.cursor = 'grab';
+	draw();
+}
+
 const controlsMain = document.querySelector('.controls-main');
 const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
 
@@ -195,10 +288,13 @@ function setToggleButtonsCompact(compact) {
 	if (thresholdGroup) {
 		thresholdGroup.classList.toggle('is-icon-only', compact);
 	}
+	if (searchGroup) {
+		searchGroup.classList.toggle('is-icon-only', compact);
+	}
 }
 
 function needsCompactButtons() {
-	if (!controlsMain || thresholdExpanded) return false;
+	if (!controlsMain || thresholdExpanded || searchExpanded) return false;
 	return controlsMain.scrollWidth > controlsMain.clientWidth + 1;
 }
 
@@ -217,7 +313,7 @@ function syncToggleCompactMode() {
 											 
 								
 
-	if (thresholdExpanded) {
+	if (thresholdExpanded || searchExpanded) {
 		syncTopbarHeight();
 		return;
 	}
@@ -1281,6 +1377,8 @@ function drawBadge(x, y, text, strokeColor, textColor, width, height, preferBelo
 }
 
 function drawMonthStartBalances(width, height, monthBoundaries) {
+	if (!monthOverviewActive && getActiveSearchQuery()) return;
+
 	ctx.font = '600 11px system-ui, sans-serif';
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'bottom';
@@ -1292,7 +1390,7 @@ function drawMonthStartBalances(width, height, monthBoundaries) {
 	}
 }
 
-function drawThresholdAmounts(width, height, bounds, monthBoundaryIndices) {
+function drawThresholdAmounts(width, height, bounds, monthBoundaryIndices, searchMatchMask = null) {
 	const threshold = parseFloat(thresholdInput.value);
 	if (isNaN(threshold) || threshold < 0) return;
 
@@ -1301,6 +1399,7 @@ function drawThresholdAmounts(width, height, bounds, monthBoundaryIndices) {
 	ctx.textBaseline = 'bottom';
 
 	for (let i = 1; i < points.length; i++) {
+		if (!isPointVisible(i, searchMatchMask)) continue;
 		const p = points[i];
 		if (highlightedIbans.has(getHighlightKey(p))) continue;
 		if (Math.abs(p.amount) <= threshold) continue;
@@ -1318,7 +1417,7 @@ function drawThresholdAmounts(width, height, bounds, monthBoundaryIndices) {
 	}
 }
 
-function drawHighlightedAmounts(width, height, bounds, monthBoundaryIndices) {
+function drawHighlightedAmounts(width, height, bounds, monthBoundaryIndices, searchMatchMask = null) {
 	if (highlightedIbans.size === 0) return;
 
 	ctx.font = '700 11px system-ui, sans-serif';
@@ -1326,6 +1425,7 @@ function drawHighlightedAmounts(width, height, bounds, monthBoundaryIndices) {
 	ctx.textBaseline = 'bottom';
 
 	for (let i = 1; i < points.length; i++) {
+		if (!isPointVisible(i, searchMatchMask)) continue;
 		const p = points[i];
 		const highlight = highlightedIbans.get(getHighlightKey(p));
 		if (!highlight) continue;
@@ -1458,19 +1558,24 @@ function draw() {
 	if (monthOverviewActive) {
 		drawMonthDeltaLines(width, height, monthBoundaries);
 	} else {
+		const searchMatchMask = getSearchMatchMask();
 		ctx.lineWidth = 2;
-		let prevPt = getScreenCoords(0, width, height, bounds);
-		for (let i = 1; i < points.length; i++) {
+		let prevPt = null;
+		for (let i = 0; i < points.length; i++) {
+			if (!isPointVisible(i, searchMatchMask)) continue;
 			const pt = getScreenCoords(i, width, height, bounds);
-			ctx.strokeStyle = points[i].amount >= 0 ? '#98b575' : '#ef4444';
-			ctx.beginPath();
-			ctx.moveTo(prevPt.x, prevPt.y);
-			ctx.lineTo(pt.x, pt.y);
-			ctx.stroke();
+			if (prevPt) {
+				ctx.strokeStyle = points[i].amount >= 0 ? '#98b575' : '#ef4444';
+				ctx.beginPath();
+				ctx.moveTo(prevPt.x, prevPt.y);
+				ctx.lineTo(pt.x, pt.y);
+				ctx.stroke();
+			}
 			prevPt = pt;
 		}
 
 		for (let i = 0; i < points.length; i++) {
+			if (!isPointVisible(i, searchMatchMask)) continue;
 			const pt = getScreenCoords(i, width, height, bounds);
 			if (pt.x < PADDING.left - 10 || pt.x > width - PADDING.right + 10) continue;
 
@@ -1496,14 +1601,15 @@ function draw() {
 			}
 		}
 
-		drawThresholdAmounts(width, height, bounds, activeBoundaryIndices);
-		drawHighlightedAmounts(width, height, bounds, activeBoundaryIndices);
+		drawThresholdAmounts(width, height, bounds, activeBoundaryIndices, searchMatchMask);
+		drawHighlightedAmounts(width, height, bounds, activeBoundaryIndices, searchMatchMask);
 	}
 
 	drawMonthStartBalances(width, height, monthBoundaries);
 	if (!monthOverviewActive) {
-		drawThresholdAmounts(width, height, bounds, activeBoundaryIndices);
-		drawHighlightedAmounts(width, height, bounds, activeBoundaryIndices);
+		const searchMatchMask = getSearchMatchMask();
+		drawThresholdAmounts(width, height, bounds, activeBoundaryIndices, searchMatchMask);
+		drawHighlightedAmounts(width, height, bounds, activeBoundaryIndices, searchMatchMask);
 	}
 
 	ctx.restore();
@@ -1579,11 +1685,13 @@ function findNearestPoint(mouseX, mouseY) {
 	const width = container.clientWidth;
 	const height = container.clientHeight;
 	const bounds = getBounds();
+	const searchMatchMask = getSearchMatchMask();
 
 	let bestIdx = -1;
 	let bestDist = 14;
 
 	for (let i = 0; i < points.length; i++) {
+		if (!isPointVisible(i, searchMatchMask)) continue;
 		const pt = getScreenCoords(i, width, height, bounds);
 		const dist = Math.hypot(pt.x - mouseX, pt.y - mouseY);
 		if (dist >= bestDist) continue;
@@ -1895,13 +2003,34 @@ if (thresholdExpandBtn) {
 	});
 }
 
+if (searchExpandBtn) {
+	searchExpandBtn.addEventListener('click', () => {
+		setSearchExpanded(true);
+	});
+}
+
 if (thresholdBackBtn) {
 	thresholdBackBtn.addEventListener('click', () => {
 		setThresholdExpanded(false);
+		setSearchExpanded(false);
+	});
+}
+
+if (searchInput) {
+	searchInput.addEventListener('input', handleSearchInputChange);
+}
+
+if (searchClearBtn) {
+	searchClearBtn.addEventListener('click', () => {
+		if (!searchInput) return;
+		searchInput.value = '';
+		handleSearchInputChange();
+		searchInput.focus({ preventScroll: true });
 	});
 }
 
 loadSpacing();
+syncSearchClearButton();
 syncSalaryShiftUi();
 setSalaryCycle(false);
 setMonthOverview(false);

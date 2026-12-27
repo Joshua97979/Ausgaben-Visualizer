@@ -68,6 +68,24 @@
 					</label>
 					<input type="number" id="threshold-amount" step="0.01" min="0" value="99999">
 				</div>
+				<div class="control-group control-group--search" id="search-group">
+					<button type="button" class="search-expand-btn" id="search-expand-btn" aria-label="Suche öffnen" title="Suche">
+						<span class="search-icon" aria-hidden="true">
+							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12.5" cy="12.5" r="7" />
+								<line x1="17.8" y1="17.8" x2="23" y2="23" />
+							</svg>
+						</span>
+					</button>
+					<span class="search-icon search-field-icon" aria-hidden="true">
+						<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12.5" cy="12.5" r="7" />
+							<line x1="17.8" y1="17.8" x2="23" y2="23" />
+						</svg>
+					</span>
+					<input type="search" id="search-input" placeholder="Suchen…" autocomplete="off" aria-label="Bewegungen suchen">
+					<button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Suche leeren" title="Leeren" hidden>×</button>
+				</div>
 				<div class="control-group">
 					<button type="button" class="toggle-btn" id="salary-cycle-toggle" aria-pressed="false">
 						<span class="toggle-btn-icon" id="salary-cycle-icon" aria-hidden="true"></span>
