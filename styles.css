@@ -403,7 +403,7 @@ body.is-empty-state main {
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
 	pointer-events: auto;
-	max-width: min(460px, calc(100vw - 2.5rem));
+	max-width: min(620px, calc(100vw - 2.5rem));
 	width: 100%;
 }
 
@@ -429,6 +429,44 @@ body.is-empty-state main {
 	height: 34px;
 	padding: 0 0.95rem;
 	font-size: 0.9rem;
+}
+
+.placeholder-hint {
+	width: 100%;
+	padding-top: 0.85rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	text-align: center;
+	font-size: 0.78rem;
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.placeholder-hint-title,
+.placeholder-hint-line {
+	margin: 0;
+}
+
+.placeholder-hint-title {
+	color: rgba(255, 255, 255, 0.82);
+	font-weight: 600;
+}
+
+.placeholder-hint strong {
+	color: rgba(255, 255, 255, 0.82);
+	font-weight: 600;
+}
+
+.placeholder-hint code {
+	padding: 0.08rem 0.34rem;
+	border-radius: 5px;
+	background: rgba(0, 0, 0, 0.25);
+	color: rgba(255, 255, 255, 0.9);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 0.73rem;
+	white-space: nowrap;
 }
 
 #tooltip {
