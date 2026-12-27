@@ -19,11 +19,12 @@ Direkt über [GitHub Pages](https://joshua97979.github.io/Ausgaben-Visualizer/) 
 
 ## CSV-Erwartung
 
-Passend für den CSV-Export der Sparkasse (z. B. über App oder Webseite) mit dem Aufbau:
+Erwartet wird eine UTF-8-codierte, Semikolon-getrennte (`;`) CSV-Datei – z. B. der CSV-Export der Sparkasse (App oder Webseite). Die Spalten werden **anhand der exakten Überschrift** in der ersten Zeile zugeordnet; die Reihenfolge ist egal und zusätzliche Spalten werden einfach ignoriert.
 
-`Buchungstag;Valuta;Buchungstext;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Verwendungszweck;Betrag;Waehrung;Kategorie;Saldo`
+- **Pflichtspalte:** `Betrag` (deutsches Zahlenformat, z. B. `-49,99` oder `1.234,56`)
+- **Optionale Spalten:** `Buchungstag` (`TT.MM.JJJJ`), `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`
 
-Davon werden aktuell nicht alle Spalten ausgewertet, sondern vor allem `Buchungstag`, `Beguenstigter/Zahlungspflichtiger`, `Kontonummer/IBAN`, `Verwendungszweck`, `Betrag` und `Kategorie` (der Saldo wird aus Startbetrag plus Buchungen berechnet). Alle Daten bleiben lokal im Browser.
+Der Saldo wird automatisch aus dem Startbetrag plus Buchungen berechnet. Alle Daten bleiben lokal im Browser.
 
 ## Hinweis zur Erstellung
 
