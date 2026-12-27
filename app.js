@@ -532,7 +532,7 @@ function parseCsv(text) {
 	};
 
 	if (idx.amount === -1) {
-		alert('Spalte "Betrag" wurde in der CSV-Datei nicht gefunden.');
+		setTimeout(() => alert('Spalte "Betrag" wurde in der CSV-Datei nicht gefunden.'), 0);
 		return [];
 	}
 
@@ -563,6 +563,12 @@ function parseCsv(text) {
 }
 
 function recalculateBalances() {
+	if (transactions.length === 0) {
+		points = [];
+		updateStats(0, 0, 0);
+		return;
+	}
+
 	const startBalance = parseFloat(startBalanceInput.value) || 0;
 	let running = startBalance;
 	let totalIn = 0;
@@ -1968,13 +1974,18 @@ highlightLegend.addEventListener('click', (e) => {
 function loadCsvFile(file) {
 	if (!file) return;
 
-	csvFileName.textContent = file.name;
-	csvFileName.title = file.name;
-	csvFileName.classList.remove('is-empty');
-
 	const reader = new FileReader();
 	reader.onload = (ev) => {
-		transactions = parseCsv(ev.target.result);
+		const parsed = parseCsv(ev.target.result);
+		if (parsed.length === 0) {
+			csvFileInput.value = '';
+			return;
+		}
+
+		transactions = parsed;
+		csvFileName.textContent = file.name;
+		csvFileName.title = file.name;
+		csvFileName.classList.remove('is-empty');
 		syncFilePickerPlacement();
 
 		const availableIbans = new Set(transactions.map(tx => tx.iban).filter(Boolean));
