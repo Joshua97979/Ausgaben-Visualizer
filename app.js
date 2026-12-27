@@ -283,17 +283,21 @@ function handleSearchInputChange() {
 const controlsMain = document.querySelector('.controls-main');
 const compactToggleButtons = [salaryCycleToggle, monthViewToggle];
 
-function setToggleButtonsCompact(compact) {
+function setElementCompact(el, compact) {
+	if (!el) return;
+	el.classList.toggle('is-icon-only', compact);
+}
+
+function setCompactStage(stage) {
+	const compactToggles = stage >= 1;
+	const compactThreshold = stage >= 2;
+	const compactSearch = stage >= 3;
+
 	for (const btn of compactToggleButtons) {
-		if (!btn) continue;
-		btn.classList.toggle('is-icon-only', compact);
+		setElementCompact(btn, compactToggles);
 	}
-	if (thresholdGroup) {
-		thresholdGroup.classList.toggle('is-icon-only', compact);
-	}
-	if (searchGroup) {
-		searchGroup.classList.toggle('is-icon-only', compact);
-	}
+	setElementCompact(thresholdGroup, compactThreshold);
+	setElementCompact(searchGroup, compactSearch);
 }
 
 function needsCompactButtons() {
@@ -321,13 +325,10 @@ function syncToggleCompactMode() {
 		return;
 	}
 
-	setToggleButtonsCompact(false);
-	if (needsCompactButtons()) {
-		setToggleButtonsCompact(true);
-							  
-											
-   
-	}
+	setCompactStage(0);
+	if (needsCompactButtons()) setCompactStage(1);
+	if (needsCompactButtons()) setCompactStage(2);
+	if (needsCompactButtons()) setCompactStage(3);
 
 	syncTopbarHeight();
 }
