@@ -852,16 +852,18 @@ body.is-month-overview .highlight-legend {
 	max-width: var(--legend-slot-width);
 	min-width: 0;
 	transform: translateZ(0);
+	pointer-events: none;
 }
 
 .legend-matrix-panel {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
-	width: 100%;
+	width: fit-content;
 	max-width: 100%;
 	min-width: 0;
 	margin-left: auto;
+	pointer-events: auto;
 	background: rgba(41, 41, 41, 0.96);
 	backdrop-filter: blur(10px);
 	border: 1px solid rgba(255, 255, 255, 0.22);
@@ -1095,7 +1097,6 @@ body.is-month-overview .highlight-legend {
 }
 
 .legend-matrix-table tbody tr.is-year-subtotal td:first-child {
-	background: rgba(49, 49, 49, 0.98);
 	color: var(--text);
 }
 
