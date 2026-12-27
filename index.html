@@ -167,6 +167,21 @@
 		Keine Gehaltsquelle ausgewählt
 	</button>
 
+	<div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
+		<div class="drop-overlay-card">
+			<span class="drop-overlay-text" id="drop-overlay-text">CSV-Datei hier ablegen</span>
+		</div>
+	</div>
+
+	<dialog class="confirm-dialog" id="csv-replace-dialog" aria-labelledby="csv-replace-title">
+		<h2 class="confirm-dialog-title" id="csv-replace-title">CSV-Datei ersetzen?</h2>
+		<p class="confirm-dialog-text" id="csv-replace-text"></p>
+		<div class="confirm-dialog-actions">
+			<button type="button" class="confirm-btn confirm-btn--cancel" id="csv-replace-cancel">Abbrechen</button>
+			<button type="button" class="confirm-btn confirm-btn--confirm" id="csv-replace-confirm">Ersetzen</button>
+		</div>
+	</dialog>
+
 	<main>
 		<div class="axis-slider-v" title="Vertikaler Abstand (V)">
 			<input type="range" id="vertical-spacing" class="slider-v" min="0.1" max="15" step="0.1" value="1" aria-label="Vertikaler Abstand (px)">

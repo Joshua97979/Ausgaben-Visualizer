@@ -19,6 +19,12 @@ const salaryIbanSearch = document.getElementById('salary-iban-search');
 const salaryIbanList = document.getElementById('salary-iban-list');
 const salaryStatusHint = document.getElementById('salary-status-hint');
 const salaryHintToast = document.getElementById('salary-hint-toast');
+const dropOverlay = document.getElementById('drop-overlay');
+const dropOverlayText = document.getElementById('drop-overlay-text');
+const csvReplaceDialog = document.getElementById('csv-replace-dialog');
+const csvReplaceText = document.getElementById('csv-replace-text');
+const csvReplaceCancel = document.getElementById('csv-replace-cancel');
+const csvReplaceConfirm = document.getElementById('csv-replace-confirm');
 const csvFileInput = document.getElementById('csv-file');
 const csvFileName = document.getElementById('csv-file-name');
 const statsBar = document.getElementById('stats');
@@ -1959,8 +1965,7 @@ highlightLegend.addEventListener('click', (e) => {
 	draw();
 });
 
-csvFileInput.addEventListener('change', (e) => {
-	const file = e.target.files[0];
+function loadCsvFile(file) {
 	if (!file) return;
 
 	csvFileName.textContent = file.name;
@@ -1988,7 +1993,111 @@ csvFileInput.addEventListener('change', (e) => {
 		resetView();
 	};
 	reader.readAsText(file, 'utf-8');
+}
+
+function isCsvFile(file) {
+	if (!file) return false;
+	const name = (file.name || '').toLowerCase();
+	const type = (file.type || '').toLowerCase();
+	return name.endsWith('.csv') || type === 'text/csv';
+}
+
+let pendingDropFile = null;
+let dragDepth = 0;
+
+function hasDraggedFiles(e) {
+	if (!e.dataTransfer || !e.dataTransfer.types) return false;
+	return [...e.dataTransfer.types].includes('Files');
+}
+
+function setDropOverlayVisible(visible) {
+	if (!dropOverlay) return;
+	if (dropOverlayText) {
+		dropOverlayText.textContent = transactions.length > 0
+			? 'Neue CSV-Datei hier ablegen'
+			: 'CSV-Datei hier ablegen';
+	}
+	dropOverlay.hidden = !visible;
+}
+
+function openReplaceDialog(file) {
+	if (!csvReplaceDialog || !csvReplaceText) {
+		if (confirm(`Aktuelle CSV-Datei durch „${file.name}“ ersetzen?`)) {
+			loadCsvFile(file);
+		}
+		return;
+	}
+	pendingDropFile = file;
+	csvReplaceText.textContent = `Möchtest du die aktuelle Ansicht durch „${file.name}“ ersetzen?`;
+	csvReplaceDialog.showModal();
+}
+
+function closeReplaceDialog() {
+	pendingDropFile = null;
+	if (!csvReplaceDialog || !csvReplaceDialog.open) return;
+	csvReplaceDialog.close();
+}
+
+csvFileInput.addEventListener('change', (e) => {
+	loadCsvFile(e.target.files[0]);
 });
+
+window.addEventListener('dragenter', (e) => {
+	if (!hasDraggedFiles(e)) return;
+	e.preventDefault();
+	dragDepth++;
+	setDropOverlayVisible(true);
+});
+
+window.addEventListener('dragover', (e) => {
+	if (!hasDraggedFiles(e)) return;
+	e.preventDefault();
+	e.dataTransfer.dropEffect = 'copy';
+});
+
+window.addEventListener('dragleave', (e) => {
+	if (!hasDraggedFiles(e)) return;
+	dragDepth = Math.max(0, dragDepth - 1);
+	if (dragDepth === 0) setDropOverlayVisible(false);
+});
+
+window.addEventListener('drop', (e) => {
+	if (!hasDraggedFiles(e)) return;
+	e.preventDefault();
+	dragDepth = 0;
+	setDropOverlayVisible(false);
+
+	const file = e.dataTransfer.files[0];
+	if (!isCsvFile(file)) {
+		alert('Bitte eine CSV-Datei (.csv) ablegen.');
+		return;
+	}
+
+	if (transactions.length === 0) {
+		loadCsvFile(file);
+		return;
+	}
+
+	openReplaceDialog(file);
+});
+
+if (csvReplaceCancel) {
+	csvReplaceCancel.addEventListener('click', closeReplaceDialog);
+}
+
+if (csvReplaceConfirm) {
+	csvReplaceConfirm.addEventListener('click', () => {
+		const file = pendingDropFile;
+		closeReplaceDialog();
+		loadCsvFile(file);
+	});
+}
+
+if (csvReplaceDialog) {
+	csvReplaceDialog.addEventListener('cancel', () => {
+		pendingDropFile = null;
+	});
+}
 
 startBalanceInput.addEventListener('input', () => {
 	if (transactions.length === 0) return;
