@@ -230,7 +230,7 @@
 
 		const color = HIGHLIGHT_COLORS[nextColorIndex % HIGHLIGHT_COLORS.length];
 		nextColorIndex++;
-		const ibanLabel = p.iban ? (p.payee || formatIbanDisplay(p.iban)) : 'Ohne IBAN';
+		const ibanLabel = p.iban ? (p.payee || formatIbanDisplay(p.iban)) : (window.i18nT ? window.i18nT('noIban') : 'Ohne IBAN');
 
 		purposeHighlights.set(groupKey, {
 			key: groupKey,
@@ -316,10 +316,11 @@
 		highlightLegend.classList.remove('is-matrix');
 		const chips = [];
 
+		const tr = window.i18nT || ((k) => k);
 		for (const [iban, entry] of highlightedIbans.entries()) {
 			const label = entry.payee ? escapeHtml(entry.payee) : escapeHtml(iban);
 			chips.push(`
-				<button type="button" class="legend-chip" data-iban="${escapeHtml(iban)}" title="IBAN-Gruppe – Klicken zum Entfernen">
+				<button type="button" class="legend-chip" data-iban="${escapeHtml(iban)}" title="${escapeHtml(tr('ibanGroupTitle'))}">
 					<span class="legend-dot" style="background:${entry.color.fill};"></span>
 					<span>${label}</span>
 				</button>
@@ -327,18 +328,18 @@
 		}
 
 		for (const [key, entry] of purposeHighlights.entries()) {
-			const title = `Verwendungszweck-Gruppe (${entry.ibanLabel}) – Klicken zum Entfernen`;
+			const title = tr('purposeGroupTitle', entry.ibanLabel);
 			chips.push(`
 				<button type="button" class="legend-chip" data-purpose-key="${escapeHtml(key)}" title="${escapeHtml(title)}">
 					<span class="legend-dot legend-dot--purpose" style="--dot-color:${entry.color.fill};"></span>
 					<span>${escapeHtml(entry.label)} (${entry.pointSet.size})</span>
-					<span class="legend-tag">Zweck</span>
+					<span class="legend-tag">${escapeHtml(tr('purposeTag'))}</span>
 				</button>
 			`);
 		}
 
-		chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">Alle aus</button>`);
-		chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">Details</button>`);
+		chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">${escapeHtml(tr('clearAll'))}</button>`);
+		chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">${escapeHtml(tr('details'))}</button>`);
 		highlightLegend.innerHTML = chips.join('');
 		highlightLegend.style.display = 'flex';
 		if (typeof syncTopbarHeight === 'function') {

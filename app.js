@@ -48,6 +48,7 @@ const searchExpandBtn = document.getElementById('search-expand-btn');
 const searchInput = document.getElementById('search-input');
 const searchClearBtn = document.getElementById('search-clear-btn');
 const themeToggles = document.querySelectorAll('.theme-toggle');
+const langToggle = document.getElementById('lang-toggle');
 
 const CYCLE_ICON_MONTH_SVG = `
 	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -119,7 +120,11 @@ const DAY_VIEW_ICON_SVG = `
 	</svg>
 `;
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const MONTH_NAMES_BY_LANG = {
+	de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+	en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+};
+let MONTH_NAMES = MONTH_NAMES_BY_LANG.de;
 const MIN_DAY_LINE_SPACING = 14;
 const DEFAULT_POINT_SPACING = 2;
 const DEFAULT_VERTICAL_SPACING = 1;
@@ -128,6 +133,235 @@ const SALARY_STORAGE_KEY = 'umsatz_visualizer_salary_ibans_v1';
 const SALARY_SHIFT_STORAGE_KEY = 'umsatz_visualizer_salary_shift_v1';
 const SPACING_STORAGE_KEY = 'umsatz_visualizer_spacing_v1';
 const THEME_STORAGE_KEY = 'umsatz_visualizer_theme_v1';
+const LANG_STORAGE_KEY = 'umsatz_visualizer_lang_v1';
+
+const I18N = {
+	de: {
+		pageTitle: 'Ausgaben-Visualizer',
+		menuOpenAria: 'Menü öffnen',
+		moreSettingsAria: 'Weitere Einstellungen',
+		browse: 'Durchsuchen…',
+		noFileSelected: 'Keine Datei ausgewählt',
+		startBalance: 'Startbetrag (€):',
+		salarySources: 'Gehaltsquellen',
+		salaryLabelPrefix: 'Gehalt-Label:',
+		back: 'Zurück',
+		statEnd: 'Endsaldo',
+		statNet: 'Netto',
+		statIn: 'Einnahmen',
+		statOut: 'Ausgaben',
+		thresholdOpenAria: 'Anzeige ab Betrag öffnen',
+		thresholdTitle: 'Anzeige ab Betrag',
+		thresholdLabel: 'Anzeige ab Betrag (€):',
+		searchOpenAria: 'Suche öffnen',
+		searchTitle: 'Suche',
+		searchPlaceholder: 'Suchen…',
+		searchAria: 'Bewegungen suchen',
+		searchClearAria: 'Suche leeren',
+		clear: 'Leeren',
+		salaryCycleOff: 'Gehaltszyklus Aus',
+		salaryCycleOn: 'Gehaltszyklus An',
+		monthViewOff: 'Monatsansicht Aus',
+		monthViewOn: 'Monatsansicht An',
+		legendAria: 'Hervorhebungen und Matrix',
+		salaryPopoverAria: 'Gehaltsquellen verwalten',
+		salaryPopoverTitle: 'Gehaltsquellen (IBAN)',
+		close: 'Schließen',
+		salaryFilterPlaceholder: 'Nach IBAN oder Name filtern...',
+		salaryHintToast: 'Keine Gehaltsquelle ausgewählt',
+		dropFile: 'CSV-Datei hier ablegen',
+		dropNewFile: 'Neue CSV-Datei hier ablegen',
+		replaceTitle: 'CSV-Datei ersetzen?',
+		replaceConfirmText: (name) => `Möchtest du die aktuelle Ansicht durch „${name}“ ersetzen?`,
+		cancel: 'Abbrechen',
+		replace: 'Ersetzen',
+		sliderVTitle: 'Vertikaler Abstand (V)',
+		sliderVAria: 'Vertikaler Abstand (px)',
+		sliderHTitle: 'Horizontaler Abstand (H)',
+		sliderHAria: 'Horizontaler Abstand (px)',
+		placeholderText: 'Bitte eine CSV-Datei mit deinen Umsätzen laden.',
+		csvHintTitle: 'CSV-Format: UTF-8, Trennzeichen <code>;</code> · Spalten nach Überschrift (Reihenfolge egal)',
+		csvHintRequired: '<strong>Pflicht:</strong> <code>Betrag</code> (z.&nbsp;B. <code>-49,99</code> oder <code>1.234,56</code>)',
+		csvHintOptional: '<strong>Optional:</strong> <code>Buchungstag</code> (<code>TT.MM.JJJJ</code>), <code>Beguenstigter/Zahlungspflichtiger</code>, <code>Kontonummer/IBAN</code>, <code>Verwendungszweck</code>',
+		footerNote: 'Mausrad: <span class="footer-note-value">Zoomen</span> · Mausrad-Klick: <span class="footer-note-value">Ansicht zurücksetzen</span> · Linke Maustaste ziehen: <span class="footer-note-value">Verschieben</span> · Hover über Punkt: <span class="footer-note-value">Details</span> · Klick auf Punkt: <span class="footer-note-value">IBAN hervorheben</span> · Shift + Klick: <span class="footer-note-value">Verwendungszweck ähnlich hervorheben</span>',
+		themeToDark: 'Zu Dark Mode wechseln',
+		themeToLight: 'Zu Light Mode wechseln',
+		langToggleAria: 'Sprache wechseln (DE / EN)',
+		salaryFallbackActive: 'Fallback (> 1.500 €) aktiv',
+		salaryActiveCount: (n) => `${n} Gehaltsquelle${n === 1 ? '' : 'n'} aktiv`,
+		salaryEmptyNoCsv: 'Noch keine IBANs vorhanden. Bitte zuerst eine CSV-Datei laden.',
+		salaryEmptyNoMatch: 'Keine passenden IBANs oder Namen gefunden.',
+		clickToRemove: 'Klicken zum Entfernen',
+		clearAll: 'Alle aus',
+		total: 'Gesamt',
+		details: 'Details',
+		detailsOff: 'Details aus',
+		noTransactions: 'Keine Buchungen vorhanden',
+		noIban: 'Ohne IBAN',
+		startValue: 'Startwert',
+		balanceAfter: 'Saldo danach:',
+		ttPayee: 'Beguenstigter / Zahlungspflichtiger',
+		ttIban: 'Kontonummer / IBAN',
+		ttPurpose: 'Verwendungszweck',
+		missingAmountCol: 'Spalte "Betrag" wurde in der CSV-Datei nicht gefunden.',
+		invalidDropFile: 'Bitte eine CSV-Datei (.csv) ablegen.',
+		purposeTag: 'Zweck',
+		ibanGroupTitle: 'IBAN-Gruppe – Klicken zum Entfernen',
+		purposeGroupTitle: (ibanLabel) => `Verwendungszweck-Gruppe (${ibanLabel}) – Klicken zum Entfernen`
+	},
+	en: {
+		pageTitle: 'Expense Visualizer',
+		menuOpenAria: 'Open menu',
+		moreSettingsAria: 'More settings',
+		browse: 'Browse…',
+		noFileSelected: 'No file selected',
+		startBalance: 'Starting balance (€):',
+		salarySources: 'Salary sources',
+		salaryLabelPrefix: 'Salary label:',
+		back: 'Back',
+		statEnd: 'End balance',
+		statNet: 'Net',
+		statIn: 'Income',
+		statOut: 'Expenses',
+		thresholdOpenAria: 'Open amount threshold',
+		thresholdTitle: 'Amount threshold',
+		thresholdLabel: 'Show from amount (€):',
+		searchOpenAria: 'Open search',
+		searchTitle: 'Search',
+		searchPlaceholder: 'Search…',
+		searchAria: 'Search transactions',
+		searchClearAria: 'Clear search',
+		clear: 'Clear',
+		salaryCycleOff: 'Salary cycle Off',
+		salaryCycleOn: 'Salary cycle On',
+		monthViewOff: 'Month view Off',
+		monthViewOn: 'Month view On',
+		legendAria: 'Highlights and matrix',
+		salaryPopoverAria: 'Manage salary sources',
+		salaryPopoverTitle: 'Salary sources (IBAN)',
+		close: 'Close',
+		salaryFilterPlaceholder: 'Filter by IBAN or name...',
+		salaryHintToast: 'No salary source selected',
+		dropFile: 'Drop CSV file here',
+		dropNewFile: 'Drop new CSV file here',
+		replaceTitle: 'Replace CSV file?',
+		replaceConfirmText: (name) => `Do you want to replace the current view with “${name}”?`,
+		cancel: 'Cancel',
+		replace: 'Replace',
+		sliderVTitle: 'Vertical spacing (V)',
+		sliderVAria: 'Vertical spacing (px)',
+		sliderHTitle: 'Horizontal spacing (H)',
+		sliderHAria: 'Horizontal spacing (px)',
+		placeholderText: 'Please load a CSV file with your transactions.',
+		csvHintTitle: 'CSV format: UTF-8, delimiter <code>;</code> · Columns matched by header (any order)',
+		csvHintRequired: '<strong>Required:</strong> <code>Betrag</code> (e.g. <code>-49,99</code> or <code>1.234,56</code>)',
+		csvHintOptional: '<strong>Optional:</strong> <code>Buchungstag</code> (<code>TT.MM.JJJJ</code>), <code>Beguenstigter/Zahlungspflichtiger</code>, <code>Kontonummer/IBAN</code>, <code>Verwendungszweck</code>',
+		footerNote: 'Mouse wheel: <span class="footer-note-value">Zoom</span> · Middle click: <span class="footer-note-value">Reset view</span> · Left drag: <span class="footer-note-value">Pan</span> · Hover point: <span class="footer-note-value">Details</span> · Click point: <span class="footer-note-value">Highlight IBAN</span> · Shift + click: <span class="footer-note-value">Highlight similar purpose</span>',
+		themeToDark: 'Switch to dark mode',
+		themeToLight: 'Switch to light mode',
+		langToggleAria: 'Switch language (DE / EN)',
+		salaryFallbackActive: 'Fallback (> €1,500) active',
+		salaryActiveCount: (n) => `${n} salary source${n === 1 ? '' : 's'} active`,
+		salaryEmptyNoCsv: 'No IBANs available yet. Please load a CSV file first.',
+		salaryEmptyNoMatch: 'No matching IBANs or names found.',
+		clickToRemove: 'Click to remove',
+		clearAll: 'Clear all',
+		total: 'Total',
+		details: 'Details',
+		detailsOff: 'Hide details',
+		noTransactions: 'No transactions available',
+		noIban: 'No IBAN',
+		startValue: 'Starting value',
+		balanceAfter: 'Balance after:',
+		ttPayee: 'Payee / Payer',
+		ttIban: 'Account / IBAN',
+		ttPurpose: 'Purpose',
+		missingAmountCol: 'Column "Betrag" was not found in the CSV file.',
+		invalidDropFile: 'Please drop a CSV file (.csv).',
+		purposeTag: 'Purpose',
+		ibanGroupTitle: 'IBAN group – Click to remove',
+		purposeGroupTitle: (ibanLabel) => `Purpose group (${ibanLabel}) – Click to remove`
+	}
+};
+
+let currentLang = 'de';
+
+function t(key, ...args) {
+	const dict = I18N[currentLang] || I18N.de;
+	const value = dict[key] !== undefined ? dict[key] : I18N.de[key];
+	if (typeof value === 'function') return value(...args);
+	return value !== undefined ? value : key;
+}
+
+window.i18nT = t;
+
+function detectBrowserLanguage() {
+	const raw = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+	return raw.toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+
+function loadLanguage() {
+	try {
+		const saved = localStorage.getItem(LANG_STORAGE_KEY);
+		if (saved === 'de' || saved === 'en') return saved;
+	} catch {
+		// Ignore storage errors
+	}
+	return detectBrowserLanguage();
+}
+
+function saveLanguage(lang) {
+	try {
+		localStorage.setItem(LANG_STORAGE_KEY, lang);
+	} catch {
+		// Ignore storage errors
+	}
+}
+
+function applyLanguage(lang) {
+	currentLang = lang === 'en' ? 'en' : 'de';
+	MONTH_NAMES = MONTH_NAMES_BY_LANG[currentLang];
+	document.documentElement.lang = currentLang;
+
+	document.querySelectorAll('[data-i18n]').forEach((el) => {
+		el.textContent = t(el.dataset.i18n);
+	});
+	document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+		el.innerHTML = t(el.dataset.i18nHtml);
+	});
+	document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+		el.placeholder = t(el.dataset.i18nPlaceholder);
+	});
+	document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+		el.title = t(el.dataset.i18nTitle);
+	});
+	document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+		el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+	});
+
+	if (csvFileName && csvFileName.classList.contains('is-empty')) {
+		csvFileName.textContent = t('noFileSelected');
+	}
+
+	if (langToggle) {
+		langToggle.setAttribute('aria-checked', String(currentLang === 'en'));
+		langToggle.setAttribute('aria-label', t('langToggleAria'));
+	}
+
+	applyTheme(currentTheme);
+	syncSalaryShiftUi();
+	syncSalaryUi();
+	lastLegendSignature = '';
+	if (typeof window.resetPurposeLegendSignature === 'function') {
+		window.resetPurposeLegendSignature();
+	}
+	renderHighlightLegend();
+	if (typeof window.renderPurposeCombinedLegend === 'function') {
+		window.renderPurposeCombinedLegend();
+	}
+	syncToggleCompactMode();
+	draw();
+}
 const HIGHLIGHT_COLORS = [
 	{ fill: '#facc15', stroke: 'rgba(250, 204, 21, 0.95)', text: '#3b2f00', outlineText: '#facc15' },
 	{ fill: '#22d3ee', stroke: 'rgba(34, 211, 238, 0.95)', text: '#042f3a', outlineText: '#22d3ee' },
@@ -484,7 +718,7 @@ function syncSalaryShiftUi() {
 	const active = salaryCycleShift !== 0;
 	salaryShiftToggle.setAttribute('aria-pressed', String(active));
 	const sign = salaryCycleShift > 0 ? `+${salaryCycleShift}` : `${salaryCycleShift}`;
-	salaryShiftToggle.textContent = `Gehalt-Label: ${sign}M`;
+	salaryShiftToggle.textContent = `${t('salaryLabelPrefix')} ${sign}M`;
 }
 
 function splitCsvLine(line, delimiter) {
@@ -532,7 +766,7 @@ function parseCsv(text) {
 	};
 
 	if (idx.amount === -1) {
-		setTimeout(() => alert('Spalte "Betrag" wurde in der CSV-Datei nicht gefunden.'), 0);
+		setTimeout(() => alert(t('missingAmountCol')), 0);
 		return [];
 	}
 
@@ -674,7 +908,7 @@ function buildHighlightMatrixHtml(groups) {
 		const attr = g.isPurpose
 			? `data-purpose-key="${escapeHtml(g.rawKey)}"`
 			: `data-iban="${escapeHtml(g.rawKey)}"`;
-		const title = `${g.label} – Klicken zum Entfernen`;
+		const title = `${g.label} – ${t('clickToRemove')}`;
 
 		return `
 			<th>
@@ -740,7 +974,7 @@ function buildHighlightMatrixHtml(groups) {
 	}
 
 	const bodyRows = bodyParts.length === 0
-		? `<tr><td colspan="${groups.length + 1}" class="legend-matrix-val is-empty" style="text-align:center;">Keine Buchungen vorhanden</td></tr>`
+		? `<tr><td colspan="${groups.length + 1}" class="legend-matrix-val is-empty" style="text-align:center;">${escapeHtml(t('noTransactions'))}</td></tr>`
 		: bodyParts.join('');
 
 	const footerCells = groups.map((g) => {
@@ -756,7 +990,7 @@ function buildHighlightMatrixHtml(groups) {
 					<thead>
 						<tr>
 							<th class="legend-matrix-clear-th">
-								<button type="button" class="legend-matrix-clear-btn" data-clear="1">Alle aus</button>
+								<button type="button" class="legend-matrix-clear-btn" data-clear="1">${escapeHtml(t('clearAll'))}</button>
 							</th>
 							${headerCols}
 						</tr>
@@ -764,14 +998,14 @@ function buildHighlightMatrixHtml(groups) {
 					<tbody>${bodyRows}</tbody>
 					<tfoot>
 						<tr>
-							<td>Gesamt</td>
+							<td>${escapeHtml(t('total'))}</td>
 							${footerCells}
 						</tr>
 					</tfoot>
 				</table>
 			</div>
 			<div class="legend-matrix-footer">
-				<button type="button" class="legend-chip legend-details-off" data-details-off="1">Details aus</button>
+				<button type="button" class="legend-chip legend-details-off" data-details-off="1">${escapeHtml(t('detailsOff'))}</button>
 			</div>
 		</div>
 	`;
@@ -848,15 +1082,15 @@ function renderHighlightLegend() {
 	for (const [iban, entry] of highlightedIbans.entries()) {
 		const label = entry.payee ? escapeHtml(entry.payee) : escapeHtml(iban);
 		chips.push(`
-			<button type="button" class="legend-chip" data-iban="${escapeHtml(iban)}" title="Klicken zum Entfernen">
+			<button type="button" class="legend-chip" data-iban="${escapeHtml(iban)}" title="${escapeHtml(t('clickToRemove'))}">
 				<span class="legend-dot" style="background:${entry.color.fill}; --dot-color:${entry.color.fill};"></span>
 				<span>${label}</span>
 			</button>
 		`);
 	}
 
-	chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">Alle aus</button>`);
-	chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">Details</button>`);
+	chips.push(`<button type="button" class="legend-chip legend-clear" data-clear="1">${escapeHtml(t('clearAll'))}</button>`);
+	chips.push(`<button type="button" class="legend-chip legend-details-on" data-details-on="1">${escapeHtml(t('details'))}</button>`);
 	highlightLegend.innerHTML = chips.join('');
 	highlightLegend.style.display = 'flex';
 	syncTopbarHeight();
@@ -891,7 +1125,7 @@ function toggleIbanHighlight(pointIndex) {
 
 	const color = HIGHLIGHT_COLORS[nextColorIndex % HIGHLIGHT_COLORS.length];
 	nextColorIndex++;
-	const label = p.iban ? (p.payee || p.iban) : 'Ohne IBAN';
+	const label = p.iban ? (p.payee || p.iban) : t('noIban');
 	highlightedIbans.set(key, { color, payee: label });
 	renderHighlightLegend();
 	draw();
@@ -1193,8 +1427,8 @@ function syncSalaryUi() {
 	salarySourcesCount.textContent = String(activeCount);
 	salarySourcesBtn.classList.toggle('has-sources', activeCount > 0);
 	salaryStatusHint.textContent = activeCount > 0
-		? `${activeCount} Gehaltsquelle${activeCount === 1 ? '' : 'n'} aktiv`
-		: 'Fallback (> 1.500 €) aktiv';
+		? t('salaryActiveCount', activeCount)
+		: t('salaryFallbackActive');
 
 	const query = (salaryIbanSearch.value || '').trim().toLowerCase();
 	const normalizedQuery = normalizeIban(query);
@@ -1207,8 +1441,8 @@ function syncSalaryUi() {
 
 	if (items.length === 0) {
 		const emptyText = collectKnownIbans().length === 0
-			? 'Noch keine IBANs vorhanden. Bitte zuerst eine CSV-Datei laden.'
-			: 'Keine passenden IBANs oder Namen gefunden.';
+			? t('salaryEmptyNoCsv')
+			: t('salaryEmptyNoMatch');
 		salaryIbanList.innerHTML = `<div class="salary-hint">${emptyText}</div>`;
 		return;
 	}
@@ -1330,7 +1564,7 @@ function applyTheme(theme) {
 	currentTheme = theme === 'light' ? 'light' : 'dark';
 	document.documentElement.dataset.theme = currentTheme;
 	const isLight = currentTheme === 'light';
-	const title = isLight ? 'Zu Dark Mode wechseln' : 'Zu Light Mode wechseln';
+	const title = isLight ? t('themeToDark') : t('themeToLight');
 	if (salaryHintToast) {
 	salaryHintToast.addEventListener('click', (e) => {
 		e.stopPropagation();
@@ -1889,7 +2123,7 @@ function renderTooltipContent(index) {
 	const p = points[index];
 	const isStart = index === 0;
 	const amountClass = isStart ? 'neutral' : (p.amount >= 0 ? 'positive' : 'negative');
-	const amountText = isStart ? 'Startwert' : ((p.amount >= 0 ? '+' : '') + euroFormatter.format(p.amount));
+	const amountText = isStart ? t('startValue') : ((p.amount >= 0 ? '+' : '') + euroFormatter.format(p.amount));
 	const payeeText = escapeHtml(p.payee || '-');
 	const ibanText = escapeHtml(p.iban || '-');
 	const purposeText = escapeHtml(p.purpose || '-');
@@ -1899,18 +2133,18 @@ function renderTooltipContent(index) {
 			<span class="tt-date">${escapeHtml(p.date || '-')}</span>
 			<span class="tt-amount ${amountClass}">${amountText}</span>
 		</div>
-		<div class="tt-balance">Saldo danach: ${euroFormatter.format(p.balance)}</div>
+		<div class="tt-balance">${escapeHtml(t('balanceAfter'))} ${euroFormatter.format(p.balance)}</div>
 		<div class="tt-section">
 			<div class="tt-row">
-				<span class="tt-label">Beguenstigter / Zahlungspflichtiger</span>
+				<span class="tt-label">${escapeHtml(t('ttPayee'))}</span>
 				<span class="tt-text">${payeeText}</span>
 			</div>
 			<div class="tt-row">
-				<span class="tt-label">Kontonummer / IBAN</span>
+				<span class="tt-label">${escapeHtml(t('ttIban'))}</span>
 				<span class="tt-text">${ibanText}</span>
 			</div>
 			<div class="tt-row">
-				<span class="tt-label">Verwendungszweck</span>
+				<span class="tt-label">${escapeHtml(t('ttPurpose'))}</span>
 				<span class="tt-text">${purposeText}</span>
 			</div>
 		</div>
@@ -2025,21 +2259,21 @@ function setDropOverlayVisible(visible) {
 	if (!dropOverlay) return;
 	if (dropOverlayText) {
 		dropOverlayText.textContent = transactions.length > 0
-			? 'Neue CSV-Datei hier ablegen'
-			: 'CSV-Datei hier ablegen';
+			? t('dropNewFile')
+			: t('dropFile');
 	}
 	dropOverlay.hidden = !visible;
 }
 
 function openReplaceDialog(file) {
 	if (!csvReplaceDialog || !csvReplaceText) {
-		if (confirm(`Aktuelle CSV-Datei durch „${file.name}“ ersetzen?`)) {
+		if (confirm(t('replaceConfirmText', file.name))) {
 			loadCsvFile(file);
 		}
 		return;
 	}
 	pendingDropFile = file;
-	csvReplaceText.textContent = `Möchtest du die aktuelle Ansicht durch „${file.name}“ ersetzen?`;
+	csvReplaceText.textContent = t('replaceConfirmText', file.name);
 	csvReplaceDialog.showModal();
 }
 
@@ -2080,7 +2314,7 @@ window.addEventListener('drop', (e) => {
 
 	const file = e.dataTransfer.files[0];
 	if (!isCsvFile(file)) {
-		alert('Bitte eine CSV-Datei (.csv) ablegen.');
+		alert(t('invalidDropFile'));
 		return;
 	}
 
@@ -2345,7 +2579,17 @@ for (const toggle of themeToggles) {
 	});
 }
 
+if (langToggle) {
+	langToggle.addEventListener('click', () => {
+		const nextLang = currentLang === 'de' ? 'en' : 'de';
+		applyLanguage(nextLang);
+		saveLanguage(nextLang);
+	});
+}
+
+currentLang = loadLanguage();
 applyTheme(loadTheme());
+applyLanguage(currentLang);
 loadSpacing();
 syncSearchClearButton();
 syncSalaryShiftUi();

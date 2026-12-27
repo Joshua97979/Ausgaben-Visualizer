@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Ausgaben-Visualizer</title>
+	<title data-i18n="pageTitle">Ausgaben-Visualizer</title>
 	<link rel="stylesheet" href="styles.css">
 	<script>
 		(() => {
@@ -11,13 +11,26 @@
 				const saved = localStorage.getItem('umsatz_visualizer_theme_v1');
 				if (saved === 'light' || saved === 'dark') {
 					document.documentElement.dataset.theme = saved;
+				} else {
+					const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+					document.documentElement.dataset.theme = prefersLight ? 'light' : 'dark';
+				}
+			} catch {
+				const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+				document.documentElement.dataset.theme = prefersLight ? 'light' : 'dark';
+			}
+
+			try {
+				const savedLang = localStorage.getItem('umsatz_visualizer_lang_v1');
+				if (savedLang === 'de' || savedLang === 'en') {
+					document.documentElement.lang = savedLang;
 					return;
 				}
 			} catch {
 				// Ignore storage errors
 			}
-			const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-			document.documentElement.dataset.theme = prefersLight ? 'light' : 'dark';
+			const browserLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+			document.documentElement.lang = browserLang.toLowerCase().startsWith('de') ? 'de' : 'en';
 		})();
 	</script>
 </head>
@@ -25,25 +38,25 @@
 	<header class="topbar" id="topbar">
 		<div class="controls">
 			<div class="control-group control-group--menu">
-				<button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="menu-drawer" aria-label="Menü öffnen">
+				<button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="menu-drawer" aria-label="Menü öffnen" data-i18n-aria-label="menuOpenAria">
 					<span class="menu-btn-lines" aria-hidden="true"></span>
 				</button>
-				<div class="menu-drawer" id="menu-drawer" role="region" aria-label="Weitere Einstellungen">
+				<div class="menu-drawer" id="menu-drawer" role="region" aria-label="Weitere Einstellungen" data-i18n-aria-label="moreSettingsAria">
 					<div class="control-group control-group--file" id="menu-file-slot">
 						<label for="csv-file">CSV:</label>
 						<label class="file-picker" for="csv-file" id="csv-file-picker">
-							<span class="file-picker-btn">Durchsuchen…</span>
+							<span class="file-picker-btn" data-i18n="browse">Durchsuchen…</span>
 							<span class="file-picker-name is-empty" id="csv-file-name">Keine Datei ausgewählt</span>
 							<input type="file" id="csv-file" accept=".csv,text/csv">
 						</label>
 					</div>
 					<div class="control-group">
-						<label for="start-balance">Startbetrag (€):</label>
+						<label for="start-balance" data-i18n="startBalance">Startbetrag (€):</label>
 						<input type="number" id="start-balance" step="0.01" value="0">
 					</div>
 					<div class="control-group">
 						<button type="button" class="salary-btn" id="salary-sources-btn" aria-expanded="false" aria-controls="salary-popover">
-							<span>Gehaltsquellen</span>
+							<span data-i18n="salarySources">Gehaltsquellen</span>
 							<span class="salary-badge" id="salary-sources-count">0</span>
 						</button>
 					</div>
@@ -75,20 +88,20 @@
 				</div>
 			</div>
 			<div class="controls-main">
-				<button type="button" class="threshold-back-btn" id="threshold-back-btn" aria-label="Zurück" title="Zurück">
+				<button type="button" class="threshold-back-btn" id="threshold-back-btn" aria-label="Zurück" title="Zurück" data-i18n-aria-label="back" data-i18n-title="back">
 					<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="22" y1="14" x2="6.5" y2="14" />
 						<polyline points="12.5 9.2 6.5 14 12.5 18.8" />
 					</svg>
 				</button>
 				<div class="stats" id="stats" style="display: none;">
-					<div class="stat-item"><span>Endsaldo</span><strong class="stat-value" id="stat-end">-</strong></div>
-					<div class="stat-item"><span>Netto</span><strong class="stat-value" id="stat-net">-</strong></div>
-					<div class="stat-item"><span>Einnahmen</span><strong class="stat-value positive" id="stat-in">-</strong></div>
-					<div class="stat-item"><span>Ausgaben</span><strong class="stat-value negative" id="stat-out">-</strong></div>
+					<div class="stat-item"><span data-i18n="statEnd">Endsaldo</span><strong class="stat-value" id="stat-end">-</strong></div>
+					<div class="stat-item"><span data-i18n="statNet">Netto</span><strong class="stat-value" id="stat-net">-</strong></div>
+					<div class="stat-item"><span data-i18n="statIn">Einnahmen</span><strong class="stat-value positive" id="stat-in">-</strong></div>
+					<div class="stat-item"><span data-i18n="statOut">Ausgaben</span><strong class="stat-value negative" id="stat-out">-</strong></div>
 				</div>
 				<div class="control-group control-group--threshold" id="threshold-group">
-					<button type="button" class="threshold-expand-btn" id="threshold-expand-btn" aria-label="Anzeige ab Betrag öffnen" title="Anzeige ab Betrag">
+					<button type="button" class="threshold-expand-btn" id="threshold-expand-btn" aria-label="Anzeige ab Betrag öffnen" title="Anzeige ab Betrag" data-i18n-aria-label="thresholdOpenAria" data-i18n-title="thresholdTitle">
 						<span class="threshold-icon" aria-hidden="true">
 							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
 								<polyline points="7.5 5.5 21.5 14 7.5 22.5" />
@@ -101,12 +114,12 @@
 								<polyline points="7.5 5.5 21.5 14 7.5 22.5" />
 							</svg>
 						</span>
-						<span>Anzeige ab Betrag (€):</span>
+						<span data-i18n="thresholdLabel">Anzeige ab Betrag (€):</span>
 					</label>
 					<input type="number" id="threshold-amount" step="0.01" min="0" value="99999">
 				</div>
 				<div class="control-group control-group--search" id="search-group">
-					<button type="button" class="search-expand-btn" id="search-expand-btn" aria-label="Suche öffnen" title="Suche">
+					<button type="button" class="search-expand-btn" id="search-expand-btn" aria-label="Suche öffnen" title="Suche" data-i18n-aria-label="searchOpenAria" data-i18n-title="searchTitle">
 						<span class="search-icon" aria-hidden="true">
 							<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
 								<circle cx="12.5" cy="12.5" r="7" />
@@ -120,15 +133,15 @@
 							<line x1="17.8" y1="17.8" x2="23" y2="23" />
 						</svg>
 					</span>
-					<input type="search" id="search-input" placeholder="Suchen…" autocomplete="off" aria-label="Bewegungen suchen">
-					<button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Suche leeren" title="Leeren" hidden>×</button>
+					<input type="search" id="search-input" placeholder="Suchen…" autocomplete="off" aria-label="Bewegungen suchen" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="searchAria">
+					<button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Suche leeren" title="Leeren" data-i18n-aria-label="searchClearAria" data-i18n-title="clear" hidden>×</button>
 				</div>
 				<div class="control-group">
 					<button type="button" class="toggle-btn" id="salary-cycle-toggle" aria-pressed="false">
 						<span class="toggle-btn-icon" id="salary-cycle-icon" aria-hidden="true"></span>
 						<span class="toggle-btn-label" id="salary-cycle-label">
-							<span class="label-off">Gehaltszyklus Aus</span>
-							<span class="label-on">Gehaltszyklus An</span>
+							<span class="label-off" data-i18n="salaryCycleOff">Gehaltszyklus Aus</span>
+							<span class="label-on" data-i18n="salaryCycleOn">Gehaltszyklus An</span>
 						</span>
 					</button>
 				</div>
@@ -136,25 +149,25 @@
 					<button type="button" class="toggle-btn" id="month-view-toggle" aria-pressed="false">
 						<span class="toggle-btn-icon" id="month-view-icon" aria-hidden="true"></span>
 						<span class="toggle-btn-label" id="month-view-label">
-							<span class="label-off">Monatsansicht Aus</span>
-							<span class="label-on">Monatsansicht An</span>
+							<span class="label-off" data-i18n="monthViewOff">Monatsansicht Aus</span>
+							<span class="label-on" data-i18n="monthViewOn">Monatsansicht An</span>
 						</span>
 					</button>
 				</div>
 			</div>
 
-			<div class="highlight-legend" id="highlight-legend" aria-label="Hervorhebungen und Matrix"></div>
+			<div class="highlight-legend" id="highlight-legend" aria-label="Hervorhebungen und Matrix" data-i18n-aria-label="legendAria"></div>
 		</div>
 	</header>
 
-	<div class="salary-popover" id="salary-popover" role="dialog" aria-label="Gehaltsquellen verwalten">
+	<div class="salary-popover" id="salary-popover" role="dialog" aria-label="Gehaltsquellen verwalten" data-i18n-aria-label="salaryPopoverAria">
 		<div class="salary-popover-header">
-			<span>Gehaltsquellen (IBAN)</span>
-			<button type="button" class="salary-popover-close" id="salary-popover-close" aria-label="Schließen">×</button>
+			<span data-i18n="salaryPopoverTitle">Gehaltsquellen (IBAN)</span>
+			<button type="button" class="salary-popover-close" id="salary-popover-close" aria-label="Schließen" data-i18n-aria-label="close">×</button>
 		</div>
 		<div class="salary-popover-body">
 			<div class="salary-add-row">
-				<input type="search" id="salary-iban-search" placeholder="Nach IBAN oder Name filtern..." autocomplete="off">
+				<input type="search" id="salary-iban-search" placeholder="Nach IBAN oder Name filtern..." autocomplete="off" data-i18n-placeholder="salaryFilterPlaceholder">
 			</div>
 			<div class="salary-list" id="salary-iban-list"></div>
 		</div>
@@ -163,7 +176,7 @@
 		</div>
 	</div>
 
-	<button type="button" class="salary-hint-toast" id="salary-hint-toast" hidden>
+	<button type="button" class="salary-hint-toast" id="salary-hint-toast" hidden data-i18n="salaryHintToast">
 		Keine Gehaltsquelle ausgewählt
 	</button>
 
@@ -174,59 +187,68 @@
 	</div>
 
 	<dialog class="confirm-dialog" id="csv-replace-dialog" aria-labelledby="csv-replace-title">
-		<h2 class="confirm-dialog-title" id="csv-replace-title">CSV-Datei ersetzen?</h2>
+		<h2 class="confirm-dialog-title" id="csv-replace-title" data-i18n="replaceTitle">CSV-Datei ersetzen?</h2>
 		<p class="confirm-dialog-text" id="csv-replace-text"></p>
 		<div class="confirm-dialog-actions">
-			<button type="button" class="confirm-btn confirm-btn--cancel" id="csv-replace-cancel">Abbrechen</button>
-			<button type="button" class="confirm-btn confirm-btn--confirm" id="csv-replace-confirm">Ersetzen</button>
+			<button type="button" class="confirm-btn confirm-btn--cancel" id="csv-replace-cancel" data-i18n="cancel">Abbrechen</button>
+			<button type="button" class="confirm-btn confirm-btn--confirm" id="csv-replace-confirm" data-i18n="replace">Ersetzen</button>
 		</div>
 	</dialog>
 
 	<main>
-		<div class="axis-slider-v" title="Vertikaler Abstand (V)">
-			<input type="range" id="vertical-spacing" class="slider-v" min="0.1" max="15" step="0.1" value="1" aria-label="Vertikaler Abstand (px)">
+		<div class="axis-slider-v" title="Vertikaler Abstand (V)" data-i18n-title="sliderVTitle">
+			<input type="range" id="vertical-spacing" class="slider-v" min="0.1" max="15" step="0.1" value="1" aria-label="Vertikaler Abstand (px)" data-i18n-aria-label="sliderVAria">
 		</div>
 		<div id="canvas-container">
 			<canvas id="chart"></canvas>
 			<div id="placeholder">
 				<div class="placeholder-card">
-					<p class="placeholder-text">Bitte eine CSV-Datei mit deinen Umsätzen laden.</p>
+					<p class="placeholder-text" data-i18n="placeholderText">Bitte eine CSV-Datei mit deinen Umsätzen laden.</p>
 					<div id="placeholder-file-slot"></div>
 					<div class="placeholder-hint">
-						<p class="placeholder-hint-title">CSV-Format: UTF-8, Trennzeichen <code>;</code> · Spalten nach Überschrift (Reihenfolge egal)</p>
-						<p class="placeholder-hint-line"><strong>Pflicht:</strong> <code>Betrag</code> (z.&nbsp;B. <code>-49,99</code> oder <code>1.234,56</code>)</p>
-						<p class="placeholder-hint-line"><strong>Optional:</strong> <code>Buchungstag</code> (<code>TT.MM.JJJJ</code>), <code>Beguenstigter/Zahlungspflichtiger</code>, <code>Kontonummer/IBAN</code>, <code>Verwendungszweck</code></p>
+						<p class="placeholder-hint-title" data-i18n-html="csvHintTitle">CSV-Format: UTF-8, Trennzeichen <code>;</code> · Spalten nach Überschrift (Reihenfolge egal)</p>
+						<p class="placeholder-hint-line" data-i18n-html="csvHintRequired"><strong>Pflicht:</strong> <code>Betrag</code> (z.&nbsp;B. <code>-49,99</code> oder <code>1.234,56</code>)</p>
+						<p class="placeholder-hint-line" data-i18n-html="csvHintOptional"><strong>Optional:</strong> <code>Buchungstag</code> (<code>TT.MM.JJJJ</code>), <code>Beguenstigter/Zahlungspflichtiger</code>, <code>Kontonummer/IBAN</code>, <code>Verwendungszweck</code></p>
 					</div>
-					<button type="button" class="theme-toggle" id="placeholder-theme-toggle" role="switch" aria-checked="false" aria-label="Theme wechseln" title="Theme wechseln">
-						<span class="theme-toggle-track" aria-hidden="true">
-							<span class="theme-toggle-thumb"></span>
-							<svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-							</svg>
-							<svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<circle cx="12" cy="12" r="4.5" />
-								<line x1="12" y1="2.5" x2="12" y2="5" />
-								<line x1="12" y1="19" x2="12" y2="21.5" />
-								<line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
-								<line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
-								<line x1="2.5" y1="12" x2="5" y2="12" />
-								<line x1="19" y1="12" x2="21.5" y2="12" />
-								<line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
-								<line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
-							</svg>
-						</span>
-					</button>
+					<div class="placeholder-toggles">
+						<button type="button" class="theme-toggle" id="placeholder-theme-toggle" role="switch" aria-checked="false" aria-label="Theme wechseln" title="Theme wechseln">
+							<span class="theme-toggle-track" aria-hidden="true">
+								<span class="theme-toggle-thumb"></span>
+								<svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+								</svg>
+								<svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="4.5" />
+									<line x1="12" y1="2.5" x2="12" y2="5" />
+									<line x1="12" y1="19" x2="12" y2="21.5" />
+									<line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+									<line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+									<line x1="2.5" y1="12" x2="5" y2="12" />
+									<line x1="19" y1="12" x2="21.5" y2="12" />
+									<line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+									<line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+								</svg>
+							</span>
+						</button>
+						<button type="button" class="lang-toggle" id="lang-toggle" role="switch" aria-checked="false" aria-label="Sprache wechseln" title="DE / EN">
+							<span class="lang-toggle-track" aria-hidden="true">
+								<span class="lang-toggle-thumb"></span>
+								<span class="lang-option lang-option--de">DE</span>
+								<span class="lang-option lang-option--en">EN</span>
+							</span>
+						</button>
+					</div>
 				</div>
 			</div>
 			<div id="tooltip"></div>
 		</div>
 	</main>
-	<div class="axis-slider-h" title="Horizontaler Abstand (H)">
-		<input type="range" id="point-spacing" class="slider-h" min="2" max="100" step="1" value="2" aria-label="Horizontaler Abstand (px)">
+	<div class="axis-slider-h" title="Horizontaler Abstand (H)" data-i18n-title="sliderHTitle">
+		<input type="range" id="point-spacing" class="slider-h" min="2" max="100" step="1" value="2" aria-label="Horizontaler Abstand (px)" data-i18n-aria-label="sliderHAria">
 	</div>
 
 	<footer>
-		<div class="footer-note">
+		<div class="footer-note" data-i18n-html="footerNote">
 			Mausrad: <span class="footer-note-value">Zoomen</span> ·
 			Mausrad-Klick: <span class="footer-note-value">Ansicht zurücksetzen</span> ·
 			Linke Maustaste ziehen: <span class="footer-note-value">Verschieben</span> ·
