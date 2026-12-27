@@ -1724,7 +1724,44 @@ body.is-month-overview .highlight-legend {
 @media (prefers-reduced-motion: reduce) {
 	.theme-toggle-track,
 	.theme-toggle-thumb,
-	.theme-icon {
+	.theme-icon,
+	.salary-hint-toast {
 		transition: none;
 	}
+}
+
+.salary-hint-toast {
+	position: fixed;
+	z-index: 38;
+	display: inline-flex;
+	align-items: center;
+	padding: 0.45rem 0.95rem;
+	background: var(--green);
+	color: var(--green-dark);
+	border: 1px solid var(--green-dark);
+	border-radius: 999px;
+	font-size: 0.82rem;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	box-shadow: var(--shadow-popover);
+	opacity: 0;
+	transform: translateY(-6px);
+	pointer-events: none;
+	transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.salary-hint-toast[hidden] {
+	display: none;
+}
+
+.salary-hint-toast.is-visible {
+	opacity: 1;
+	transform: translateY(0);
+	pointer-events: auto;
+}
+
+.salary-hint-toast:hover {
+	background: #a5c282;
+	border-color: var(--green-dark);
 }

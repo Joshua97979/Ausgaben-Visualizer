@@ -18,6 +18,7 @@ const salaryPopoverClose = document.getElementById('salary-popover-close');
 const salaryIbanSearch = document.getElementById('salary-iban-search');
 const salaryIbanList = document.getElementById('salary-iban-list');
 const salaryStatusHint = document.getElementById('salary-status-hint');
+const salaryHintToast = document.getElementById('salary-hint-toast');
 const csvFileInput = document.getElementById('csv-file');
 const csvFileName = document.getElementById('csv-file-name');
 const statsBar = document.getElementById('stats');
@@ -963,6 +964,56 @@ function setMonthOverview(active) {
 	draw();
 }
 
+let salaryHintTimer = null;
+
+function hasActiveSalarySource() {
+	if (salaryIbans.size === 0) return false;
+	return transactions.some(tx => tx.iban && salaryIbans.has(tx.iban));
+}
+
+function positionSalaryHintToast() {
+	if (!salaryHintToast || !salaryCycleToggle) return;
+	const btnRect = salaryCycleToggle.getBoundingClientRect();
+	const toastRect = salaryHintToast.getBoundingClientRect();
+	const margin = 12;
+	const top = Math.round(btnRect.bottom + 8);
+	const rawLeft = btnRect.left + btnRect.width / 2 - toastRect.width / 2;
+	const maxLeft = window.innerWidth - toastRect.width - margin;
+	const left = Math.round(Math.max(margin, Math.min(maxLeft, rawLeft)));
+
+	salaryHintToast.style.top = `${top}px`;
+	salaryHintToast.style.left = `${left}px`;
+}
+
+function clearSalaryHintTimer() {
+	if (salaryHintTimer === null) return;
+	clearTimeout(salaryHintTimer);
+	salaryHintTimer = null;
+}
+
+function startSalaryHintTimer() {
+	clearSalaryHintTimer();
+	salaryHintTimer = setTimeout(hideSalaryHintToast, 5000);
+}
+
+function hideSalaryHintToast() {
+	clearSalaryHintTimer();
+	if (!salaryHintToast || salaryHintToast.hidden) return;
+	salaryHintToast.classList.remove('is-visible');
+	salaryHintToast.hidden = true;
+}
+
+function showSalaryHintToast() {
+	if (!salaryHintToast || !salaryCycleToggle) return;
+	salaryHintToast.hidden = false;
+	positionSalaryHintToast();
+	requestAnimationFrame(() => {
+		if (!salaryHintToast || salaryHintToast.hidden) return;
+		salaryHintToast.classList.add('is-visible');
+	});
+	startSalaryHintTimer();
+}
+
 function setSalaryCycle(active) {
 	salaryCycleActive = active;
 	salaryCycleToggle.setAttribute('aria-pressed', String(active));
@@ -975,6 +1026,16 @@ function setSalaryCycle(active) {
 
 	syncToggleCompactMode();
 	draw();
+
+	if (!active) {
+		hideSalaryHintToast();
+		return;
+	}
+	if (hasActiveSalarySource()) {
+		hideSalaryHintToast();
+		return;
+	}
+	showSalaryHintToast();
 }
 
 function getBounds() {
@@ -1052,6 +1113,7 @@ function resizeCanvas() {
 	canvas.height = rect.height * dpr;
 	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 	if (salaryPopover.classList.contains('open')) positionSalaryPopover();
+	if (salaryHintToast && !salaryHintToast.hidden) positionSalaryHintToast();
 	requestAnimationFrame(() => syncToggleCompactMode());
 	draw();
 }
@@ -1160,6 +1222,7 @@ function setSalaryPopoverOpen(open) {
 	salaryPopover.classList.toggle('open', open);
 	salarySourcesBtn.setAttribute('aria-expanded', String(open));
 	if (open) {
+		hideSalaryHintToast();
 		syncSalaryUi();
 		positionSalaryPopover();
 		salaryIbanSearch.focus();
@@ -1255,7 +1318,22 @@ function applyTheme(theme) {
 	document.documentElement.dataset.theme = currentTheme;
 	const isLight = currentTheme === 'light';
 	const title = isLight ? 'Zu Dark Mode wechseln' : 'Zu Light Mode wechseln';
-	for (const toggle of themeToggles) {
+	if (salaryHintToast) {
+	salaryHintToast.addEventListener('click', (e) => {
+		e.stopPropagation();
+		hideSalaryHintToast();
+		ignoreMenuCloseUntil = performance.now() + 250;
+		setMenuOpen(true);
+		setSalaryPopoverOpen(true);
+	});
+	salaryHintToast.addEventListener('mouseenter', clearSalaryHintTimer);
+	salaryHintToast.addEventListener('mouseleave', () => {
+		if (salaryHintToast.hidden) return;
+		startSalaryHintTimer();
+	});
+}
+
+for (const toggle of themeToggles) {
 		toggle.setAttribute('aria-checked', String(isLight));
 		toggle.title = title;
 	}
@@ -2119,6 +2197,21 @@ if (searchClearBtn) {
 		searchInput.value = '';
 		handleSearchInputChange();
 		searchInput.focus({ preventScroll: true });
+	});
+}
+
+if (salaryHintToast) {
+	salaryHintToast.addEventListener('click', (e) => {
+		e.stopPropagation();
+		hideSalaryHintToast();
+		ignoreMenuCloseUntil = performance.now() + 250;
+		setMenuOpen(true);
+		setSalaryPopoverOpen(true);
+	});
+	salaryHintToast.addEventListener('mouseenter', clearSalaryHintTimer);
+	salaryHintToast.addEventListener('mouseleave', () => {
+		if (salaryHintToast.hidden) return;
+		startSalaryHintTimer();
 	});
 }
 
