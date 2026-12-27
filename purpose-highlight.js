@@ -18,7 +18,7 @@
 		style.id = 'purpose-highlight-styles';
 		style.textContent = `
 			.legend-dot--purpose {
-				background: #292929 !important;
+				background: var(--bg) !important;
 				border: 2px solid var(--dot-color, #ffffff);
 				box-shadow: none;
 			}
@@ -417,7 +417,7 @@
 			ctx.fill = function (...args) {
 				if (!currentArcMatch) return origFill(...args);
 				const prevFill = ctx.fillStyle;
-				ctx.fillStyle = '#292929';
+				ctx.fillStyle = typeof window.getChartBgColor === 'function' ? window.getChartBgColor() : '#292929';
 				const res = origFill(...args);
 				ctx.fillStyle = prevFill;
 				lastFilledPurposeMatch = currentArcMatch;

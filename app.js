@@ -40,6 +40,7 @@ const searchGroup = document.getElementById('search-group');
 const searchExpandBtn = document.getElementById('search-expand-btn');
 const searchInput = document.getElementById('search-input');
 const searchClearBtn = document.getElementById('search-clear-btn');
+const themeToggles = document.querySelectorAll('.theme-toggle');
 
 const CYCLE_ICON_MONTH_SVG = `
 	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -119,6 +120,7 @@ const SALARY_THRESHOLD = 1500;
 const SALARY_STORAGE_KEY = 'umsatz_visualizer_salary_ibans_v1';
 const SALARY_SHIFT_STORAGE_KEY = 'umsatz_visualizer_salary_shift_v1';
 const SPACING_STORAGE_KEY = 'umsatz_visualizer_spacing_v1';
+const THEME_STORAGE_KEY = 'umsatz_visualizer_theme_v1';
 const HIGHLIGHT_COLORS = [
 	{ fill: '#facc15', stroke: 'rgba(250, 204, 21, 0.95)', text: '#3b2f00', outlineText: '#facc15' },
 	{ fill: '#22d3ee', stroke: 'rgba(34, 211, 238, 0.95)', text: '#042f3a', outlineText: '#22d3ee' },
@@ -1223,6 +1225,94 @@ function getMonthBoundaries(width, height, bounds, useSalaryAnchor = false) {
 	return boundaries;
 }
 
+let currentTheme = 'dark';
+
+function detectBrowserTheme() {
+	if (!window.matchMedia) return 'dark';
+	return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function loadTheme() {
+	try {
+		const saved = localStorage.getItem(THEME_STORAGE_KEY);
+		if (saved === 'light' || saved === 'dark') return saved;
+	} catch {
+		// Ignore storage errors
+	}
+	return detectBrowserTheme();
+}
+
+function saveTheme(theme) {
+	try {
+		localStorage.setItem(THEME_STORAGE_KEY, theme);
+	} catch {
+		// Ignore storage errors
+	}
+}
+
+function applyTheme(theme) {
+	currentTheme = theme === 'light' ? 'light' : 'dark';
+	document.documentElement.dataset.theme = currentTheme;
+	const isLight = currentTheme === 'light';
+	const title = isLight ? 'Zu Dark Mode wechseln' : 'Zu Light Mode wechseln';
+	for (const toggle of themeToggles) {
+		toggle.setAttribute('aria-checked', String(isLight));
+		toggle.title = title;
+	}
+}
+
+function getChartPalette() {
+	if (currentTheme === 'light') {
+		return {
+			bg: '#ffffff',
+			monthBand: 'rgba(0, 0, 0, 0.035)',
+			dayLine: 'rgba(0, 0, 0, 0.10)',
+			gridLine: 'rgba(0, 0, 0, 0.09)',
+			axisText: '#5a5a5a',
+			yearLine: 'rgba(60, 60, 68, 0.65)',
+			zeroLine: 'rgba(0, 0, 0, 0.62)',
+			zeroText: '#111111',
+			monthLabel: '#111111',
+			monthLabelSalary: '#98b575',
+			dayLabel: '#5a5a5a',
+			yearBadgeBg: '#f6f6f6',
+			yearBadgeStroke: 'rgba(0, 0, 0, 0.22)',
+			yearBadgeText: '#111111',
+			pointRing: '#111111',
+			monthBalanceBg: '#e8ecef',
+			monthBalanceStroke: 'rgba(0, 0, 0, 0.2)',
+			monthBalanceText: '#1f2428',
+			highlightBadgeBg: '#ffffff',
+			highlightBadgeText: '#111111'
+		};
+	}
+
+	return {
+		bg: '#292929',
+		monthBand: 'rgba(255, 255, 255, 0.03)',
+		dayLine: 'rgba(255, 255, 255, 0.14)',
+		gridLine: 'rgba(255, 255, 255, 0.12)',
+		axisText: '#b8b8b8',
+		yearLine: 'rgba(212, 212, 216, 0.85)',
+		zeroLine: 'rgba(255, 255, 255, 0.75)',
+		zeroText: '#ffffff',
+		monthLabel: '#ffffff',
+		monthLabelSalary: '#98b575',
+		dayLabel: '#b8b8b8',
+		yearBadgeBg: '#444444',
+		yearBadgeStroke: 'rgba(161, 161, 170, 0.9)',
+		yearBadgeText: '#ffffff',
+		pointRing: '#ffffff',
+		monthBalanceBg: '#c7ccd1',
+		monthBalanceStroke: 'rgba(255, 255, 255, 0.55)',
+		monthBalanceText: '#1f2428',
+		highlightBadgeBg: 'rgba(41, 41, 41, 0.96)',
+		highlightBadgeText: null
+	};
+}
+
+window.getChartBgColor = () => getChartPalette().bg;
+
 function drawMonthBands(width, height, monthBoundaries) {
 	if (monthBoundaries.length === 0) return;
 
@@ -1231,7 +1321,7 @@ function drawMonthBands(width, height, monthBoundaries) {
 	const bandTop = 0;
 	const bandBottom = height - PADDING.bottom;
 
-	ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+	ctx.fillStyle = getChartPalette().monthBand;
 
 	for (let i = 0; i < monthBoundaries.length; i++) {
 		if (i % 2 === 1) continue;
@@ -1267,7 +1357,7 @@ function drawDayLines(width, height, bounds, monthBoundaryIndices) {
 		else sameDayLines.push(pt.x);
 	}
 
-	ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+	ctx.strokeStyle = getChartPalette().dayLine;
 	ctx.lineWidth = 1;
 	ctx.setLineDash([]);
 	let lastDayX = -Infinity;
@@ -1379,6 +1469,7 @@ function drawBadge(x, y, text, strokeColor, textColor, width, height, preferBelo
 function drawMonthStartBalances(width, height, monthBoundaries) {
 	if (!monthOverviewActive && getActiveSearchQuery()) return;
 
+	const palette = getChartPalette();
 	ctx.font = '600 11px system-ui, sans-serif';
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'bottom';
@@ -1386,7 +1477,7 @@ function drawMonthStartBalances(width, height, monthBoundaries) {
 	for (const m of monthBoundaries) {
 		if (m.x < PADDING.left || m.x > width - PADDING.right) continue;
 		const text = euroFormatter.format(m.balance);
-		drawBadge(m.x, m.y, text, 'rgba(255, 255, 255, 0.55)', '#1f2428', width, height, false, '#c7ccd1');
+		drawBadge(m.x, m.y, text, palette.monthBalanceStroke, palette.monthBalanceText, width, height, false, palette.monthBalanceBg);
 	}
 }
 
@@ -1437,16 +1528,17 @@ function drawHighlightedAmounts(width, height, bounds, monthBoundaryIndices, sea
 		const isMonthBoundary = monthBoundaryIndices.has(i);
 		const preferBelow = isMonthBoundary || p.amount < 0;
 		const badgeY = isMonthBoundary ? pt.y + 18 : pt.y;
+		const palette = getChartPalette();
 		drawBadge(
 			pt.x,
 			badgeY,
 			text,
 			highlight.color.stroke,
-			highlight.color.fill,
+			palette.highlightBadgeText || highlight.color.fill,
 			width,
 			height,
 			preferBelow,
-			'rgba(41, 41, 41, 0.96)'
+			palette.highlightBadgeBg
 		);
 	}
 }
@@ -1464,6 +1556,7 @@ function draw() {
 	syncFilePickerPlacement();
 	placeholder.style.display = 'none';
 
+	const palette = getChartPalette();
 	const bounds = getBounds();
 	const plotW = width - PADDING.left - PADDING.right;
 	const plotH = height - PADDING.top - PADDING.bottom;
@@ -1484,18 +1577,18 @@ function draw() {
 		const y = PADDING.top + (plotH / steps) * i;
 		const val = topVal - ((topVal - botVal) / steps) * i;
 
-		ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+		ctx.strokeStyle = palette.gridLine;
 		ctx.lineWidth = 1;
 		ctx.beginPath();
 		ctx.moveTo(PADDING.left, y);
 		ctx.lineTo(width - PADDING.right, y);
 		ctx.stroke();
 
-		ctx.fillStyle = '#b8b8b8';
+		ctx.fillStyle = palette.axisText;
 		ctx.fillText(euroFormatter.format(val), PADDING.left - 10, y);
 	}
 
-	ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+	ctx.strokeStyle = palette.gridLine;
 	ctx.lineWidth = 1;
 	ctx.beginPath();
 	ctx.moveTo(PADDING.left, 0);
@@ -1519,7 +1612,7 @@ function draw() {
 		if (m.x < PADDING.left || m.x > width - PADDING.right) continue;
 
 		if (m.isNewYear) {
-			ctx.strokeStyle = 'rgba(212, 212, 216, 0.85)';
+			ctx.strokeStyle = palette.yearLine;
 			ctx.setLineDash([]);
 			ctx.lineWidth = 2.5;
 		} else {
@@ -1538,7 +1631,7 @@ function draw() {
 	const zeroBaseY = PADDING.top + plotH - ((0 - bounds.minY) / (bounds.maxY - bounds.minY)) * plotH;
 	const zeroY = zeroBaseY * getEffectiveScaleY() + view.offsetY;
 	if (zeroY >= 0 && zeroY <= height - PADDING.bottom) {
-		ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+		ctx.strokeStyle = palette.zeroLine;
 		ctx.setLineDash([6, 4]);
 		ctx.lineWidth = 1.6;
 		ctx.beginPath();
@@ -1551,7 +1644,7 @@ function draw() {
 		ctx.textAlign = 'left';
 		ctx.textBaseline = 'bottom';
 		const zeroLabelY = Math.max(14, zeroY - 3);
-		ctx.fillStyle = '#ffffff';
+		ctx.fillStyle = palette.zeroText;
 		ctx.fillText('0,00 €', PADDING.left + 8, zeroLabelY);
 	}
 
@@ -1595,7 +1688,7 @@ function draw() {
 			ctx.fill();
 
 			if (highlight || isHovered) {
-				ctx.strokeStyle = '#ffffff';
+				ctx.strokeStyle = palette.pointRing;
 				ctx.lineWidth = 2;
 				ctx.stroke();
 			}
@@ -1617,7 +1710,7 @@ function draw() {
 	ctx.font = '600 12px system-ui, sans-serif';
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'top';
-	ctx.fillStyle = salaryCycleActive ? '#98b575' : '#ffffff';
+	ctx.fillStyle = salaryCycleActive ? palette.monthLabelSalary : palette.monthLabel;
 
 	let lastMonthLabelRight = -Infinity;
 	for (let i = 0; i < monthBoundaries.length; i++) {
@@ -1650,21 +1743,21 @@ function draw() {
 		const boxY = height - PADDING.bottom + 42;
 		const drawX = Math.max(PADDING.left + boxW / 2, Math.min(width - PADDING.right - boxW / 2, m.x));
 
-		ctx.fillStyle = '#444444';
-		ctx.strokeStyle = 'rgba(161, 161, 170, 0.9)';
+		ctx.fillStyle = palette.yearBadgeBg;
+		ctx.strokeStyle = palette.yearBadgeStroke;
 		ctx.lineWidth = 1.25;
 		ctx.beginPath();
 		ctx.roundRect(drawX - boxW / 2, boxY, boxW, boxH, boxH / 2);
 		ctx.fill();
 		ctx.stroke();
 
-		ctx.fillStyle = '#ffffff';
+		ctx.fillStyle = palette.yearBadgeText;
 		ctx.fillText(yearText, drawX, boxY + boxH / 2 + 0.5);
 	}
 
 	if (!monthOverviewActive) {
 		ctx.font = '11px system-ui, sans-serif';
-		ctx.fillStyle = '#b8b8b8';
+		ctx.fillStyle = palette.dayLabel;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'top';
 		const minLabelSpacing = 36;
@@ -2029,6 +2122,16 @@ if (searchClearBtn) {
 	});
 }
 
+for (const toggle of themeToggles) {
+	toggle.addEventListener('click', () => {
+		const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+		applyTheme(nextTheme);
+		saveTheme(nextTheme);
+		draw();
+	});
+}
+
+applyTheme(loadTheme());
 loadSpacing();
 syncSearchClearButton();
 syncSalaryShiftUi();
