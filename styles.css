@@ -23,7 +23,7 @@ body {
 	color: var(--text);
 	display: flex;
 	flex-direction: column;
-	min-width: 936px;
+	min-width: 1013px;
 	width: 100vw;
 	height: 100dvh;
 	overflow-x: auto;
