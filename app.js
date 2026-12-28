@@ -48,7 +48,7 @@ const searchExpandBtn = document.getElementById('search-expand-btn');
 const searchInput = document.getElementById('search-input');
 const searchClearBtn = document.getElementById('search-clear-btn');
 const themeToggles = document.querySelectorAll('.theme-toggle');
-const langToggle = document.getElementById('lang-toggle');
+const langToggles = document.querySelectorAll('.lang-toggle');
 
 const CYCLE_ICON_MONTH_SVG = `
 	<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -254,8 +254,6 @@ const I18N = {
 		sliderHAria: 'Horizontal spacing (px)',
 		placeholderText: 'Please load a CSV file with your transactions.',
 		csvHintTitle: 'CSV format: UTF-8, delimiter <code>;</code> · Columns matched by header (any order)',
-		csvHintRequired: '<strong>Required:</strong> <code>Betrag</code> (e.g. <code>-49,99</code> or <code>1.234,56</code>)',
-		csvHintOptional: '<strong>Optional:</strong> <code>Buchungstag</code> (<code>TT.MM.JJJJ</code>), <code>Beguenstigter/Zahlungspflichtiger</code>, <code>Kontonummer/IBAN</code>, <code>Verwendungszweck</code>',
 		footerNote: 'Mouse wheel: <span class="footer-note-value">Zoom</span> · Middle click: <span class="footer-note-value">Reset view</span> · Left drag: <span class="footer-note-value">Pan</span> · Hover point: <span class="footer-note-value">Details</span> · Click point: <span class="footer-note-value">Highlight IBAN</span> · Shift + click: <span class="footer-note-value">Highlight similar purpose</span>',
 		themeToDark: 'Switch to dark mode',
 		themeToLight: 'Switch to light mode',
@@ -276,7 +274,6 @@ const I18N = {
 		ttPayee: 'Payee / Payer',
 		ttIban: 'Account / IBAN',
 		ttPurpose: 'Purpose',
-		missingAmountCol: 'Column "Betrag" was not found in the CSV file.',
 		invalidDropFile: 'Please drop a CSV file (.csv).',
 		purposeTag: 'Purpose',
 		ibanGroupTitle: 'IBAN group – Click to remove',
@@ -346,9 +343,11 @@ function applyLanguage(lang) {
 		csvFileName.textContent = t('noFileSelected');
 	}
 
-	if (langToggle) {
-		langToggle.setAttribute('aria-checked', String(currentLang === 'en'));
-		langToggle.setAttribute('aria-label', t('langToggleAria'));
+	const isEn = currentLang === 'en';
+	const toggleLabel = t('langToggleAria');
+	for (const toggle of langToggles) {
+		toggle.setAttribute('aria-checked', String(isEn));
+		toggle.setAttribute('aria-label', toggleLabel);
 	}
 
 	applyTheme(currentTheme);
@@ -365,6 +364,7 @@ function applyLanguage(lang) {
 	syncToggleCompactMode();
 	draw();
 }
+
 const HIGHLIGHT_COLORS = [
 	{ fill: '#facc15', stroke: 'rgba(250, 204, 21, 0.95)', text: '#3b2f00', outlineText: '#facc15' },
 	{ fill: '#22d3ee', stroke: 'rgba(34, 211, 238, 0.95)', text: '#042f3a', outlineText: '#22d3ee' },
@@ -559,9 +559,6 @@ function syncToggleCompactMode() {
 
 	if (monthViewLabel) monthViewToggle.title = getToggleLabelText(monthViewLabel, monthOverviewActive);
 	if (salaryCycleLabel) salaryCycleToggle.title = getToggleLabelText(salaryCycleLabel, salaryCycleActive);
-
-											 
-								
 
 	if (thresholdExpanded || searchExpanded) {
 		syncTopbarHeight();
@@ -1620,22 +1617,8 @@ function applyTheme(theme) {
 	document.documentElement.dataset.theme = currentTheme;
 	const isLight = currentTheme === 'light';
 	const title = isLight ? t('themeToDark') : t('themeToLight');
-	if (salaryHintToast) {
-	salaryHintToast.addEventListener('click', (e) => {
-		e.stopPropagation();
-		hideSalaryHintToast();
-		ignoreMenuCloseUntil = performance.now() + 250;
-		setMenuOpen(true);
-		setSalaryPopoverOpen(true);
-	});
-	salaryHintToast.addEventListener('mouseenter', clearSalaryHintTimer);
-	salaryHintToast.addEventListener('mouseleave', () => {
-		if (salaryHintToast.hidden) return;
-		startSalaryHintTimer();
-	});
-}
 
-for (const toggle of themeToggles) {
+	for (const toggle of themeToggles) {
 		toggle.setAttribute('aria-checked', String(isLight));
 		toggle.title = title;
 	}
@@ -2634,8 +2617,8 @@ for (const toggle of themeToggles) {
 	});
 }
 
-if (langToggle) {
-	langToggle.addEventListener('click', () => {
+for (const toggle of langToggles) {
+	toggle.addEventListener('click', () => {
 		const nextLang = currentLang === 'de' ? 'en' : 'de';
 		applyLanguage(nextLang);
 		saveLanguage(nextLang);

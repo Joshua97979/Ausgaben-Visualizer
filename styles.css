@@ -1958,3 +1958,8 @@ body.is-month-overview .highlight-legend {
 		transition: none;
 	}
 }
+
+.lang-label {
+	color: var(--text-muted);
+	white-space: nowrap;
+}
