@@ -280,7 +280,10 @@ const I18N = {
 		invalidDropFile: 'Please drop a CSV file (.csv).',
 		purposeTag: 'Purpose',
 		ibanGroupTitle: 'IBAN group – Click to remove',
-		purposeGroupTitle: (ibanLabel) => `Purpose group (${ibanLabel}) – Click to remove`
+		purposeGroupTitle: (ibanLabel) => `Purpose group (${ibanLabel}) – Click to remove`,
+		csvHintRequired: '<strong>Required:</strong> <code>Amount</code> (e.g. <code>-49.99</code> or <code>1,234.56</code>)',
+		csvHintOptional: '<strong>Optional:</strong> <code>Booking Date</code> (<code>TT.MM.JJJJ</code>), <code>Payee/Payer</code>, <code>Account/IBAN</code>, <code>Purpose</code>',
+		missingAmountCol: 'Column "Amount" (or "Betrag") was not found in the CSV file.'
 	}
 };
 
@@ -751,18 +754,70 @@ function splitCsvLine(line, delimiter) {
 	return result;
 }
 
+const CSV_HEADER_ALIASES = {
+	date: ['buchungstag', 'booking date', 'date', 'valuta', 'value date'],
+	purpose: ['verwendungszweck', 'purpose', 'reference', 'remittance information', 'description'],
+	payee: [
+		'beguenstigter/zahlungspflichtiger',
+		'begünstigter/zahlungspflichtiger',
+		'payee/payer',
+		'payee',
+		'payer',
+		'counterparty'
+	],
+	iban: ['kontonummer/iban', 'account number/iban', 'account/iban', 'iban', 'account number', 'account'],
+	amount: ['betrag', 'amount'],
+	category: ['kategorie', 'category']
+};
+
+function normalizeCsvHeader(header) {
+	return header
+		.replace(/^\uFEFF/, '')
+		.trim()
+		.toLowerCase()
+		.replace(/\s*\/\s*/g, '/')
+		.replace(/\s+/g, ' ');
+}
+
+function findHeaderIndex(headers, aliases) {
+	for (const alias of aliases) {
+		const idx = headers.indexOf(alias);
+		if (idx !== -1) return idx;
+	}
+	return -1;
+}
+
+function parseCsvNumber(str) {
+	if (!str) return 0;
+	const cleaned = str.trim().replace(/"/g, '').replace(/\s+/g, '');
+	const hasComma = cleaned.includes(',');
+	const hasDot = cleaned.includes('.');
+
+	let normalized = cleaned;
+	if (hasComma && hasDot) {
+		normalized = cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
+			? cleaned.replace(/\./g, '').replace(',', '.')
+			: cleaned.replace(/,/g, '');
+	} else if (hasComma) {
+		normalized = cleaned.replace(',', '.');
+	}
+
+	const val = parseFloat(normalized);
+	return isNaN(val) ? 0 : val;
+}
+
 function parseCsv(text) {
 	const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
 	if (lines.length < 2) return [];
 
-	const headers = splitCsvLine(lines[0], ';').map(h => h.replace(/^\uFEFF/, '').trim());
+	const headers = splitCsvLine(lines[0], ';').map(normalizeCsvHeader);
 	const idx = {
-		date: headers.indexOf('Buchungstag'),
-		purpose: headers.indexOf('Verwendungszweck'),
-		payee: headers.indexOf('Beguenstigter/Zahlungspflichtiger'),
-		iban: headers.indexOf('Kontonummer/IBAN'),
-		amount: headers.indexOf('Betrag'),
-		category: headers.indexOf('Kategorie')
+		date: findHeaderIndex(headers, CSV_HEADER_ALIASES.date),
+		purpose: findHeaderIndex(headers, CSV_HEADER_ALIASES.purpose),
+		payee: findHeaderIndex(headers, CSV_HEADER_ALIASES.payee),
+		iban: findHeaderIndex(headers, CSV_HEADER_ALIASES.iban),
+		amount: findHeaderIndex(headers, CSV_HEADER_ALIASES.amount),
+		category: findHeaderIndex(headers, CSV_HEADER_ALIASES.category)
 	};
 
 	if (idx.amount === -1) {
@@ -781,7 +836,7 @@ function parseCsv(text) {
 		parsed.push({
 			date: dateRaw,
 			timestamp: parseGermanDate(dateRaw),
-			amount: parseGermanNumber(cols[idx.amount]),
+			amount: parseCsvNumber(cols[idx.amount]),
 			payee: idx.payee >= 0 ? cols[idx.payee] : '',
 			iban: normalizeIban(ibanRaw),
 			purpose: idx.purpose >= 0 ? cols[idx.purpose] : '',
